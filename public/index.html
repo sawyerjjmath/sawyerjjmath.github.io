@@ -248,11 +248,11 @@
 
     <details class="paper" id="ref-1">
       <summary>
-        <span class="ptitle">Uniqueness of the Dirichlet problem for graphical self-shrinkers</span>, preprint (2026)
-        <span class="pmeta">[<a href="papers/self-shrinkers-uniqueness.pdf">pdf</a>] [<a href="#figures" data-show="shrinkers">figure</a>]</span>
+        <span class="ptitle">Uniqueness of the Dirichlet problem for graphical self-expanders</span>, preprint (2026)
+        <span class="pmeta">[<a href="papers/self-shrinkers-uniqueness.pdf">pdf</a>]</span>
       </summary>
       <div class="abstract">
-        A direct uniqueness result for graphical self-shrinkers, obtained by linearizing the governing
+        A direct uniqueness result for graphical self-expanders, obtained by linearizing the governing
         quasilinear elliptic equation and applying a maximum principle.
       </div>
     </details>
@@ -339,7 +339,7 @@
       <canvas class="gl" id="gl"></canvas>
       <canvas class="ov" id="ov"></canvas>
       <div class="switch" role="group" aria-label="Choose a figure">
-        <button data-mod="shrinkers" aria-pressed="false"><span>Self-shrinkers</span><small>Paper [1]</small></button>
+        <button data-mod="shrinkers" aria-pressed="false"><span>Self-shrinkers</span><small>Background</small></button>
         <button data-mod="minimal" aria-pressed="true"><span>Minimal graphs</span><small>Paper [2]</small></button>
         <button data-mod="round" aria-pressed="false"><span>Round points</span><small>Paper [3]</small></button>
         <button data-mod="holditch" aria-pressed="false"><span>Holditch</span><small>Paper [4]</small></button>
@@ -391,8 +391,7 @@
       origin at \(t = 0\). Shown are the sphere of radius \(2\), the cylinder of radius \(\sqrt{2}\), and the
       Angenent torus. The torus has no closed formula: its profile is found here by shooting from the plane
       of symmetry and solving for the height at which the curve closes up. Faint lines are rays from the
-      origin, along which every point moves. These are the objects whose graphical Dirichlet problem is
-      studied in <a href="#ref-1">[1]</a>. Drag to rotate.
+      origin, along which every point moves. Drag to rotate.
     </figcaption>
     <figcaption class="on" data-for="minimal">
       <b>Minimal graphs by mean curvature flow.</b> A graph over the square evolves by mean curvature flow
@@ -601,7 +600,7 @@ function revolutionMesh(NS, NTH, material) {
 }
 
 /* =====================================================================
-   Self-shrinkers                                     Paper [1]
+   Self-shrinkers                                     Background
    Rotational shrinkers H = <x,ν>/2: profile (x(s), r(s)) at unit speed,
        x' = cos θ,  r' = sin θ,  θ' = (x sin θ − r cos θ)/2 + cos θ / r.
    The cylinder r = √2 and the sphere of radius 2 solve this exactly; the

@@ -339,7 +339,7 @@
       <canvas class="gl" id="gl"></canvas>
       <canvas class="ov" id="ov"></canvas>
       <div class="switch" role="group" aria-label="Choose a figure">
-        <button data-mod="shrinkers" aria-pressed="false"><span>Self-shrinkers</span><small>Background</small></button>
+        <button data-mod="shrinkers" aria-pressed="false"><span>Self-shrinkers</span><small>Paper [3]</small></button>
         <button data-mod="minimal" aria-pressed="true"><span>Minimal graphs</span><small>Paper [2]</small></button>
         <button data-mod="round" aria-pressed="false"><span>Round points</span><small>Paper [3]</small></button>
         <button data-mod="holditch" aria-pressed="false"><span>Holditch</span><small>Paper [4]</small></button>
@@ -386,12 +386,13 @@
     </div>
 
     <figcaption data-for="shrinkers">
-      <b>Self-shrinkers.</b> A surface \(\Sigma\) is a self-shrinker when \(H = \tfrac12\langle x, \nu\rangle\);
+      <b>Self-shrinkers.</b> A surface \(\Sigma\) is a self-shrinker when \(\vec H = -\tfrac12 x^\perp\);
       then \(\Sigma_t = \sqrt{-t}\,\Sigma\) is a mean curvature flow that keeps its shape and collapses to the
       origin at \(t = 0\). Shown are the sphere of radius \(2\), the cylinder of radius \(\sqrt{2}\), and the
       Angenent torus. The torus has no closed formula: its profile is found here by shooting from the plane
       of symmetry and solving for the height at which the curve closes up. Faint lines are rays from the
-      origin, along which every point moves. Drag to rotate.
+      origin, along which every point moves. Rescaled limits of a flow at a Type&nbsp;I singularity are
+      flows of this kind <a href="#ref-3">[3]</a>. Drag to rotate.
     </figcaption>
     <figcaption class="on" data-for="minimal">
       <b>Minimal graphs by mean curvature flow.</b> A graph over the square evolves by mean curvature flow
@@ -406,9 +407,9 @@
       <b>Convex surfaces shrink to round points.</b> On the left, a convex surface of revolution moves by mean
       curvature flow and vanishes at a point at time \(T\). On the right, the same flow is rescaled to keep
       the area of the sphere of radius \(2\), which near \(T\) amounts to magnifying by \(1/\sqrt{T-t}\).
-      The rescaled surfaces converge to that sphere, the self-shrinker modelling the singularity, as in
-      Huisken’s theorem: the singularity is of Type&nbsp;I and asymptotically homothetic
-      <a href="#ref-3">[3]</a>. Shading is the curvature relative to that sphere, which becomes uniform.
+      The rescaled surfaces converge to that sphere. By Huisken’s theorem, a convex surface becomes round as it
+      shrinks, so its singularity is of Type&nbsp;I, and its blow-up limit is the self-shrinker modelling it, as
+      in <a href="#ref-3">[3]</a>. Shading is the curvature relative to that sphere, which becomes uniform.
       The extinction time is extrapolated from the computed solution.
     </figcaption>
     <figcaption data-for="holditch">
@@ -600,7 +601,7 @@ function revolutionMesh(NS, NTH, material) {
 }
 
 /* =====================================================================
-   Self-shrinkers                                     Background
+   Self-shrinkers                                     Paper [3]
    Rotational shrinkers H = <x,ν>/2: profile (x(s), r(s)) at unit speed,
        x' = cos θ,  r' = sin θ,  θ' = (x sin θ − r cos θ)/2 + cos θ / r.
    The cylinder r = √2 and the sphere of radius 2 solve this exactly; the

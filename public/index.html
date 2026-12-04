@@ -249,7 +249,7 @@
     <details class="paper" id="ref-1">
       <summary>
         <span class="ptitle">Uniqueness of the Dirichlet problem for graphical self-expanders</span>, preprint (2026)
-        <span class="pmeta">[<a href="papers/self-shrinkers-uniqueness.pdf">pdf</a>]</span>
+        <span class="pmeta">[<a href="papers/self-shrinkers-uniqueness.pdf">pdf</a>] [<a href="#figures" data-show="expanders">figure</a>]</span>
       </summary>
       <div class="abstract">
         A direct uniqueness result for graphical self-expanders, obtained by linearizing the governing
@@ -339,7 +339,7 @@
       <canvas class="gl" id="gl"></canvas>
       <canvas class="ov" id="ov"></canvas>
       <div class="switch" role="group" aria-label="Choose a figure">
-        <button data-mod="shrinkers" aria-pressed="false"><span>Self-shrinkers</span><small>Paper [3]</small></button>
+        <button data-mod="expanders" aria-pressed="false"><span>Self-expanders</span><small>Paper [1]</small></button>
         <button data-mod="minimal" aria-pressed="true"><span>Minimal graphs</span><small>Paper [2]</small></button>
         <button data-mod="round" aria-pressed="false"><span>Round points</span><small>Paper [3]</small></button>
         <button data-mod="holditch" aria-pressed="false"><span>Holditch</span><small>Paper [4]</small></button>
@@ -349,14 +349,14 @@
       <div class="nogl">This figure needs WebGL.</div>
     </div>
 
-    <div class="controls" data-for="shrinkers">
-      <div class="group" role="group" aria-label="Self-shrinker">
-        <span class="k">Shrinker</span>
-        <button data-shape="sphere" aria-pressed="true">Sphere</button>
-        <button data-shape="cylinder" aria-pressed="false">Cylinder</button>
-        <button data-shape="torus" aria-pressed="false">Angenent torus</button>
+    <div class="controls" data-for="expanders">
+      <div class="group" role="group" aria-label="Height at the centre">
+        <span class="k">Height at center</span>
+        <button data-h="0.5" aria-pressed="false"><i>h</i> = 0.5</button>
+        <button data-h="1" aria-pressed="true"><i>h</i> = 1</button>
+        <button data-h="2" aria-pressed="false"><i>h</i> = 2</button>
       </div>
-      <button class="btn" id="shrinkRestart">Restart</button>
+      <button class="btn" id="expandRestart">Restart</button>
     </div>
     <div class="controls on" data-for="minimal">
       <div class="group" role="group" aria-label="Boundary curve">
@@ -385,14 +385,14 @@
       <button class="btn" id="hnew">New curve</button>
     </div>
 
-    <figcaption data-for="shrinkers">
-      <b>Self-shrinkers.</b> A surface \(\Sigma\) is a self-shrinker when \(\vec H = -\tfrac12 x^\perp\);
-      then \(\Sigma_t = \sqrt{-t}\,\Sigma\) is a mean curvature flow that keeps its shape and collapses to the
-      origin at \(t = 0\). Shown are the sphere of radius \(2\), the cylinder of radius \(\sqrt{2}\), and the
-      Angenent torus. The torus has no closed formula: its profile is found here by shooting from the plane
-      of symmetry and solving for the height at which the curve closes up. Faint lines are rays from the
-      origin, along which every point moves. Rescaled limits of a flow at a Type&nbsp;I singularity are
-      flows of this kind <a href="#ref-3">[3]</a>. Drag to rotate.
+    <figcaption data-for="expanders">
+      <b>Self-expanders.</b> A surface \(\Sigma\) is a self-expander when \(H = -\tfrac12\langle x, \nu\rangle\);
+      then \(\Sigma_t = \sqrt{t}\,\Sigma\) is a mean curvature flow that keeps its shape and comes out of a cone
+      at \(t = 0\). Shown are rotationally symmetric expander graphs \(x_3 = u(|x'|)\), where
+      \[ u'' = (1 + u'^2)\Big(\frac{u - r u'}{2} - \frac{u'}{r}\Big), \qquad u(0) = h,\ u'(0) = 0, \]
+      solved numerically. Each is convex and asymptotic to the cone drawn in faint lines. At \(t = 1\) the
+      graph over the disk solves the expander equation, and by <a href="#ref-1">[1]</a> it is the only graphical
+      self-expander over that disk with its boundary values. Drag to rotate.
     </figcaption>
     <figcaption class="on" data-for="minimal">
       <b>Minimal graphs by mean curvature flow.</b> A graph over the square evolves by mean curvature flow
@@ -601,102 +601,80 @@ function revolutionMesh(NS, NTH, material) {
 }
 
 /* =====================================================================
-   Self-shrinkers                                     Paper [3]
-   Rotational shrinkers H = <x,ν>/2: profile (x(s), r(s)) at unit speed,
-       x' = cos θ,  r' = sin θ,  θ' = (x sin θ − r cos θ)/2 + cos θ / r.
-   The cylinder r = √2 and the sphere of radius 2 solve this exactly; the
-   Angenent torus is found by shooting from (0, r0) with θ = 0 and bisecting
-   on r0 until the curve returns to x = 0 perpendicularly.
+   Self-expanders                                     Paper [1]
+   A rotational graph x_{n+1} = u(|x'|) solves H = −<x,ν>/2 iff
+       u'' = (1 + u'^2) [ (u − r u')/2 − u'/r ],   u(0) = h, u'(0) = 0.
+   Each solution is convex and asymptotic to a cone of slope c(h); the
+   flow Σ_t = √t Σ comes out of that cone at t = 0.  The profile is
+   integrated once by RK4 to r = 60, enough to draw Σ_t over |x'| ≤ 2.2
+   for t ≥ 0.002.
    ===================================================================== */
-const shrinkers = (() => {
-  const F = (x, r, th) => [Math.cos(th), Math.sin(th), (x * Math.sin(th) - r * Math.cos(th)) / 2 + Math.cos(th) / r];
-  function shoot(r0, ds, keep) {
-    let x = 0, r = r0, th = 0; const pts = keep ? [[x, r, th]] : null;
-    for (let n = 0; n < 40000; n++) {
-      const k1 = F(x, r, th);
-      const k2 = F(x + ds / 2 * k1[0], r + ds / 2 * k1[1], th + ds / 2 * k1[2]);
-      const k3 = F(x + ds / 2 * k2[0], r + ds / 2 * k2[1], th + ds / 2 * k2[2]);
-      const k4 = F(x + ds * k3[0], r + ds * k3[1], th + ds * k3[2]);
-      const xn = x + ds / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
-      const rn = r + ds / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
-      const tn = th + ds / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
-      if (rn < 1e-3) return null;
-      if (x > 0 && xn <= 0) { const f = x / (x - xn); const end = [0, r + f * (rn - r), th + f * (tn - th)]; if (keep) pts.push(end); return { end, pts }; }
-      x = xn; r = rn; th = tn; if (keep) pts.push([x, r, th]);
+const expanders = (() => {
+  const W = 2.2, RMAX = 60, DR = 2e-3, NS = 64, NTH = 96, T0 = 0.002;
+  const cache = {};
+  function profile(h) {
+    if (cache[h]) return cache[h];
+    const f = (r, u, p) => (1 + p * p) * ((u - r * p) / 2 - p / r);
+    const n = Math.round(RMAX / DR), U = new Float64Array(n + 1);
+    let r = DR, u = h + h / 8 * DR * DR, p = h / 4 * DR; U[0] = h; U[1] = u;
+    for (let i = 1; i < n; i++) {
+      const k1u = p, k1p = f(r, u, p);
+      const k2u = p + DR / 2 * k1p, k2p = f(r + DR / 2, u + DR / 2 * k1u, p + DR / 2 * k1p);
+      const k3u = p + DR / 2 * k2p, k3p = f(r + DR / 2, u + DR / 2 * k2u, p + DR / 2 * k2p);
+      const k4u = p + DR * k3p, k4p = f(r + DR, u + DR * k3u, p + DR * k3p);
+      u += DR / 6 * (k1u + 2 * k2u + 2 * k3u + k4u); p += DR / 6 * (k1p + 2 * k2p + 2 * k3p + k4p); r += DR;
+      U[i + 1] = u;
     }
-    return null;
+    return (cache[h] = { U, c: p });
   }
-  let torusR0 = 0, torusRin = 0;
-  function torusProfile() {
-    let lo = 3.2, hi = 3.4;
-    for (let it = 0; it < 48; it++) { const m = (lo + hi) / 2, s = shoot(m, 2e-3, false); if (s && Math.sin(s.end[2]) > 0) lo = m; else hi = m; }
-    torusR0 = lo;
-    const s = shoot(lo, 2e-3, true); torusRin = s.end[1];
-    const half = s.pts.filter((_, i) => i % 6 === 0 || i === s.pts.length - 1).map(p => [p[0], p[1]]);
-    const loop = half.concat(half.slice(1, -1).reverse().map(p => [-p[0], p[1]]));
-    loop.push(loop[0]);
-    return loop;
-  }
-  const profiles = {
-    sphere: () => { const p = []; for (let i = 0; i <= 120; i++) { const a = Math.PI * i / 120; p.push([2 * Math.cos(a), 2 * Math.sin(a) + 1e-4]); } return p; },
-    cylinder: () => { const p = []; for (let i = 0; i <= 60; i++) p.push([-2.6 + 5.2 * i / 60, Math.SQRT2]); return p; },
-    torus: null,
-  };
-  const size = { sphere: 2, cylinder: 2.6, torus: 3.32 };
-  let shape = 'sphere', t = -1, holdUntil = 0, startAt = 0;
-  const group = renderer ? new THREE.Group() : null, live = renderer ? new THREE.Group() : null;
-  if (renderer) { group.add(live); scene.add(group); group.visible = false; }
-  let parts = [];
-  function build() {
-    if (!renderer) return;
-    parts.forEach(o => { o.parent.remove(o); o.geometry.dispose(); }); parts = [];
-    if (shape === 'torus' && !profiles.torus) { const tp = torusProfile(); profiles.torus = () => tp; }
-    const prof = profiles[shape]();
-    const lathe = new THREE.LatheGeometry(prof.map(([x, r]) => new THREE.Vector2(r, x)), 128);
-    const mesh = new THREE.Mesh(lathe, new THREE.MeshStandardMaterial({
-      color: new THREE.Color(COL.s1), roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide,
-      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-    }));
-    live.add(mesh); parts.push(mesh);
-    const seg = [], P = (x, r, a) => new THREE.Vector3(r * Math.cos(a), x, r * Math.sin(a));
-    for (let m = 0; m < 16; m++) { const a = 2 * Math.PI * m / 16; for (let i = 0; i < prof.length - 1; i++) seg.push(P(prof[i][0], prof[i][1], a), P(prof[i + 1][0], prof[i + 1][1], a)); }
-    const step = Math.max(1, Math.floor(prof.length / 12));
-    for (let i = step; i < prof.length - 1; i += step) for (let k = 0; k < 96; k++) {
-      const a0 = 2 * Math.PI * k / 96, a1 = 2 * Math.PI * (k + 1) / 96; seg.push(P(prof[i][0], prof[i][1], a0), P(prof[i][0], prof[i][1], a1));
-    }
-    const lines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), lineMat());
-    live.add(lines); parts.push(lines);
-    const ghost = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), ghostMat(0.06));
-    group.add(ghost); parts.push(ghost);
-    const rays = [];
-    for (let m = 0; m < 6; m++) { const a = 2 * Math.PI * m / 6 + 0.2; for (let i = 0; i < prof.length; i += step * 3) rays.push(new THREE.Vector3(0, 0, 0), P(prof[i][0], prof[i][1], a)); }
-    const rl = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rays), ghostMat(0.08));
-    group.add(rl); parts.push(rl);
+  const at = (U, r) => { const x = Math.min(r / DR, U.length - 1.001), i = Math.floor(x), f = x - i; return U[i] * (1 - f) + U[i + 1] * f; };
+  let h = 1, prof = null, t = T0, holdUntil = 0, startAt = 0;
+  const group = renderer ? new THREE.Group() : null;
+  let surf = null, cone = null;
+  if (renderer) {
+    surf = revolutionMesh(NS, NTH, surfMat()); group.add(surf.group);
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.ink) }));
-    group.add(dot); parts.push(dot);
-    setCamera();
+    group.add(dot); scene.add(group); group.visible = false;
   }
-  function setCamera() { Object.assign(cam, { radius: size[shape] * 3.45, lookY: 0, pitch: shape === 'torus' ? 0.62 : 0.35 }); }
-  function setShape(s) { shape = s; build(); restart(); document.querySelectorAll('[data-shape]').forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === s)); }
-  function restart() { t = -1; startAt = 0; holdUntil = 0; }
-  document.querySelectorAll('[data-shape]').forEach(b => b.addEventListener('click', () => setShape(b.dataset.shape)));
-  document.getElementById('shrinkRestart').addEventListener('click', restart);
+  function build() {
+    prof = profile(h);
+    if (!renderer) return;
+    if (cone) { group.remove(cone); cone.geometry.dispose(); }
+    const seg = [], c = prof.c, P = (r, a) => new THREE.Vector3(r * Math.cos(a), c * r, r * Math.sin(a));
+    for (let m = 0; m < 16; m++) { const a = 2 * Math.PI * m / 16; seg.push(P(0, a), P(W, a)); }
+    for (let j = 1; j <= 4; j++) for (let k = 0; k < 96; k++) seg.push(P(W * j / 4, 2 * Math.PI * k / 96), P(W * j / 4, 2 * Math.PI * (k + 1) / 96));
+    cone = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), ghostMat(0.16));
+    group.add(cone);
+  }
+  const ax = new Float64Array(NS), rad = new Float64Array(NS), sh = new Float64Array(NS);
+  function show() {
+    const s = Math.sqrt(t);
+    for (let i = 0; i < NS; i++) {
+      const r = W * i / (NS - 1);
+      rad[i] = r; ax[i] = s * at(prof.U, r / s);
+      sh[i] = 0.3 + 0.45 * r / W;
+    }
+    surf.set(ax, rad, sh);
+  }
+  function setCamera() { Object.assign(cam, { radius: 7.4 + 1.6 * h, lookY: 0.5 * at(prof.U, W), pitch: 0.26 }); }
+  function setH(v) { h = v; build(); setCamera(); restart(); document.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.h === v)); }
+  function restart() { t = T0; startAt = 0; holdUntil = 0; }
+  document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => setH(+b.dataset.h)));
+  document.getElementById('expandRestart').addEventListener('click', restart);
   const DUR = 6500;
   return {
     is3D: true, group,
-    enter() { if (!parts.length) build(); setCamera(); restart(); },
+    enter() { if (!prof) build(); setCamera(); restart(); },
     tick(now) {
       if (!startAt) startAt = now;
       if (holdUntil) { if (now > holdUntil) restart(); }
-      else { const f = Math.min((now - startAt) / DUR, 1); t = -1 + f * 0.9995; if (f >= 1) holdUntil = now + 1600; }
-      if (reduced && !holdUntil) t = -0.35;
-      const s = Math.sqrt(-t);
-      live.scale.setScalar(Math.max(s, 1e-3));
-      const extra = shape === 'torus'
-        ? `<br>closes at <i>r</i>₀ = <span class="v">${torusR0.toFixed(4)}</span>, inner <i>r</i> = <span class="v">${torusRin.toFixed(4)}</span>`
-        : shape === 'sphere' ? '<br>radius <span class="v">2</span> at <i>t</i> = −1' : '<br>radius <span class="v">√2</span> at <i>t</i> = −1';
-      rdTL.innerHTML = `<i>t</i> = <span class="v">${t.toFixed(3)}</span><br>scale √(−<i>t</i>) = <span class="v">${s.toFixed(3)}</span>${extra}`;
-      rdBR.textContent = shape === 'torus' ? 'profile computed by shooting' : '';
+      else { const f = Math.min((now - startAt) / DUR, 1); t = T0 + (1 - T0) * f * f; if (f >= 1) holdUntil = now + 2200; }
+      if (reduced) t = 1;
+      if (renderer) show();
+      const s = Math.sqrt(t);
+      rdTL.innerHTML = `<i>t</i> = <span class="v">${t.toFixed(3)}</span><br>scale √<i>t</i> = <span class="v">${s.toFixed(3)}</span>`
+        + `<br>height at center <span class="v">${(s * h).toFixed(3)}</span><br>cone slope <span class="v">${prof.c.toFixed(4)}</span>`;
+      rdBR.innerHTML = t >= 0.999 ? `<i>t</i> = 1: <i>u</i> = <span class="v">${at(prof.U, W).toFixed(4)}</span> on |<i>x′</i>| = 2.2` : '';
     },
   };
 })();
@@ -1075,7 +1053,7 @@ const holditch = (() => {
 /* =====================================================================
    Switching and the main loop
    ===================================================================== */
-const MODULES = { shrinkers, minimal, round, holditch };
+const MODULES = { expanders, minimal, round, holditch };
 let active = null, activeName = '';
 function select(name) {
   if (name === activeName) return;

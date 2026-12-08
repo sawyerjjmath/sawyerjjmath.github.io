@@ -43,10 +43,11 @@ function render(state, ctx) {
   if (giant) {
     // sleigh body around the hold
     const body = `M ${X(0) - 26} ${Y(h - 1) - 10} L ${X(0) - 10} ${Y(0) + cs + 10} L ${X(w) + 10} ${Y(0) + cs + 10} Q ${X(w) + 70} ${Y(0) + cs} ${X(w) + 60} ${Y(h - 1) - 30} Q ${X(w) + 52} ${Y(h - 1) - 60} ${X(w) + 22} ${Y(h - 1) - 40}`;
-    svg.appendChild(el("path", { d: body, fill: "#a8322c", stroke: "#7c211d", "stroke-width": 4 }));
-    svg.appendChild(el("path", { d: `M ${X(0) - 30} ${Y(0) + cs + 32} L ${X(w) + 40} ${Y(0) + cs + 32} Q ${X(w) + 80} ${Y(0) + cs + 30} ${X(w) + 74} ${Y(0) + cs + 2}`, fill: "none", stroke: "#e6b84a", "stroke-width": 6, "stroke-linecap": "round" }));
-    svg.appendChild(el("line", { x1: X(4), y1: Y(0) + cs + 12, x2: X(4), y2: Y(0) + cs + 32, stroke: "#e6b84a", "stroke-width": 5 }));
-    svg.appendChild(el("line", { x1: X(w - 6), y1: Y(0) + cs + 12, x2: X(w - 6), y2: Y(0) + cs + 32, stroke: "#e6b84a", "stroke-width": 5 }));
+    svg.appendChild(el("path", { d: body, fill: "#ef4b3f", stroke: "#c8342d", "stroke-width": 6, "stroke-linejoin": "round" }));
+    svg.appendChild(el("path", { d: `M ${X(0) - 18} ${Y(h - 1) - 4} L ${X(0) - 4} ${Y(0) + cs + 4} L ${X(w) + 6} ${Y(0) + cs + 4}`, fill: "none", stroke: "#ffd23f", "stroke-width": 4, "stroke-dasharray": "2 10", "stroke-linecap": "round" }));
+    svg.appendChild(el("path", { d: `M ${X(0) - 30} ${Y(0) + cs + 32} L ${X(w) + 40} ${Y(0) + cs + 32} Q ${X(w) + 80} ${Y(0) + cs + 30} ${X(w) + 74} ${Y(0) + cs + 2}`, fill: "none", stroke: "#f6b82e", "stroke-width": 7, "stroke-linecap": "round" }));
+    svg.appendChild(el("line", { x1: X(4), y1: Y(0) + cs + 12, x2: X(4), y2: Y(0) + cs + 32, stroke: "#f6b82e", "stroke-width": 6 }));
+    svg.appendChild(el("line", { x1: X(w - 6), y1: Y(0) + cs + 12, x2: X(w - 6), y2: Y(0) + cs + 32, stroke: "#f6b82e", "stroke-width": 6 }));
   }
   for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
     const k = K(r, c);
@@ -54,13 +55,22 @@ function render(state, ctx) {
     const seat = state.seats && state.seats.includes(c);
     if (!inHold && !seat) continue;
     if (seat) {
-      if (r < h - 1 || true) svg.appendChild(el("rect", { x: X(c) + 3, y: Y(r), width: cs - 6, height: cs, fill: "#6b4a2e" }));
+      svg.appendChild(el("rect", { x: X(c) + 4, y: Y(r) - (r === h - 1 ? 8 : 0), width: cs - 8, height: cs + (r === h - 1 ? 8 : 0), rx: r === h - 1 ? 6 : 0, fill: "#9a5a2c" }));
+      svg.appendChild(el("rect", { x: X(c) + cs - 12, y: Y(r), width: 8, height: cs, fill: "#6e3d1d" }));
       continue;
     }
     const isFree = free.has(k);
-    svg.appendChild(el("rect", { x: X(c) + 1, y: Y(r) + 1, width: cs - 2, height: cs - 2, rx: 3, class: isFree ? "hold-cell" : "cargo", fill: isFree ? "#fbf3e4" : "#cfa977" }));
-    if (!isFree) {
-      svg.appendChild(el("path", { d: `M${X(c) + cs / 2} ${Y(r) + 2} V ${Y(r) + cs - 2} M ${X(c) + 2} ${Y(r) + cs / 2} H ${X(c) + cs - 2}`, stroke: "#a8322c", "stroke-width": giant ? 2 : 3 }));
+    if (isFree) {
+      svg.appendChild(el("rect", { x: X(c) + 1, y: Y(r) + 1, width: cs - 2, height: cs - 2, rx: 4, class: "hold-cell", fill: "#f7e3c2" }));
+      svg.appendChild(el("line", { x1: X(c) + 4, y1: Y(r) + cs * 0.5, x2: X(c) + cs - 4, y2: Y(r) + cs * 0.5, stroke: "#e9cfa4", "stroke-width": 2 }));
+    } else {
+      const pal = [["#7b5ce0", "#ffd23f"], ["#3f7fe0", "#fff"], ["#ff7ea6", "#fff"], ["#25ab8e", "#ef4b3f"], ["#ffd23f", "#ef4b3f"]][(r * 5 + c * 3) % 5];
+      const x = X(c) + 2, y = Y(r) + 2, z = cs - 4;
+      svg.appendChild(el("rect", { x, y, width: z, height: z, rx: 5, fill: pal[0] }));
+      svg.appendChild(el("rect", { x, y: y + z * 0.78, width: z, height: z * 0.22, rx: 4, fill: "#000", opacity: 0.12 }));
+      svg.appendChild(el("rect", { x: x + z / 2 - z * 0.09, y, width: z * 0.18, height: z, fill: pal[1] }));
+      svg.appendChild(el("rect", { x, y: y + z / 2 - z * 0.09, width: z, height: z * 0.18, fill: pal[1] }));
+      if (!giant) svg.appendChild(el("path", { d: `M ${x + z / 2} ${y + z / 2} q -12 -12 -14 -3 q 4 7 14 3 q 12 -12 14 -3 q -4 7 -14 3`, fill: pal[1] }));
     }
   }
   // labels
@@ -71,11 +81,12 @@ function render(state, ctx) {
     const [[r1, c1], [r2, c2]] = p.cells;
     const x = X(Math.min(c1, c2)) + 4, y = Y(Math.max(r1, r2)) + 4;
     const vw = (Math.abs(c2 - c1) + 1) * cs - 8, vh = (Math.abs(r2 - r1) + 1) * cs - 8;
-    svg.appendChild(el("rect", { x, y, width: vw, height: vh, rx: 5, fill: p.who === "L" ? "#2f7a55" : "#c8463d", class: "parcel" }));
-    svg.appendChild(el("path", { d: vw < vh ? `M${x + vw / 2} ${y} V ${y + vh} M ${x} ${y + vh / 2} H ${x + vw}` : `M${x} ${y + vh / 2} H ${x + vw} M ${x + vw / 2} ${y} V ${y + vh}`, stroke: "#e6b84a", "stroke-width": 3 }));
+    svg.appendChild(el("rect", { x, y, width: vw, height: vh, rx: 8, fill: p.who === "L" ? "#25ab8e" : "#ef4b3f", class: "parcel" }));
+    svg.appendChild(el("path", { d: `M${x + vw / 2} ${y} V ${y + vh} M ${x} ${y + vh / 2} H ${x + vw}`, stroke: "#ffd23f", "stroke-width": 6 }));
+    svg.appendChild(el("path", { d: `M ${x + vw / 2} ${y + vh / 2} q -14 -14 -16 -3 q 5 8 16 3 q 14 -14 16 -3 q -5 8 -16 3`, fill: "#ffd23f" }));
   }
   if (ctx.interactive) {
-    const ghost = el("rect", { class: "ghost", fill: "#2f7a55", opacity: 0, rx: 5, "pointer-events": "none" });
+    const ghost = el("rect", { class: "ghost", fill: "#25ab8e", opacity: 0, rx: 8, "pointer-events": "none" });
     for (const s of state.free) {
       const [r, c] = P(s);
       const up = free.has(K(r + 1, c)) ? [r, r + 1] : free.has(K(r - 1, c)) ? [r - 1, r] : null;
@@ -131,7 +142,7 @@ function editRender(state, onChange) {
   const free = new Set(state.free);
   for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
     const k = K(r, c), isFree = free.has(k);
-    const rect = el("rect", { x: ox + c * cs + 1, y: oy + (h - 1 - r) * cs + 1, width: cs - 2, height: cs - 2, rx: 3, fill: isFree ? "#fbf3e4" : "#cfa977", class: "can", tabindex: 0 });
+    const rect = el("rect", { x: ox + c * cs + 1, y: oy + (h - 1 - r) * cs + 1, width: cs - 2, height: cs - 2, rx: 5, fill: isFree ? "#f7e3c2" : "#7b5ce0", class: "can", tabindex: 0 });
     rect.addEventListener("click", () => onChange({ ...state, free: isFree ? state.free.filter((x) => x !== k) : state.free.concat([k]), placed: [] }));
     svg.appendChild(rect);
   }

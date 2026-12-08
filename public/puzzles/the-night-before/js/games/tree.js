@@ -1,7 +1,7 @@
 /* I. The Town Square Tree — red and green tinsel; whatever loses touch with the ground falls. */
 import { el, svgRoot, html, pick, rnd } from "../svg.js";
 
-const GREEN = "#2f7a55", RED = "#c8463d";
+const GREEN = "#25ab8e", GREEN2 = "#147a68", RED = "#ef4b3f", RED2 = "#b8302a";
 
 /* state: { edges: [[id, parent, colour]] } with colour "g" (yours) or "r" (Krampus's); parent 0 = the ground */
 
@@ -114,9 +114,9 @@ function render(state, ctx) {
   const W = x1 - x0, H = y1 + 40;
   const svg = svgRoot(W, H, ctx.giant ? "Krampus's great town tree, " + state.edges.length + " strands of tinsel" : "A small tree with " + state.edges.length + " strands of tinsel", "tree-board");
   const X = (x) => x - x0, Y = (y) => H - 40 - y;
-  // snowy ground
-  svg.appendChild(el("path", { d: `M0 ${H - 40} Q ${W / 2} ${H - 52} ${W} ${H - 40} L ${W} ${H} L 0 ${H} Z`, fill: "#f4f7fa" }));
-  svg.appendChild(el("rect", { x: 0, y: H - 40, width: W, height: 2, fill: "#d7e2ec" }));
+  // snowy ground with soft drifts
+  svg.appendChild(el("path", { d: `M0 ${H - 34} Q ${W * 0.25} ${H - 50} ${W / 2} ${H - 40} Q ${W * 0.75} ${H - 30} ${W} ${H - 44} L ${W} ${H} L 0 ${H} Z`, fill: "#e4f4fa" }));
+  svg.appendChild(el("path", { d: `M0 ${H - 26} Q ${W * 0.3} ${H - 44} ${W * 0.6} ${H - 36} Q ${W * 0.85} ${H - 30} ${W} ${H - 34} L ${W} ${H} L 0 ${H} Z`, fill: "#ffffff" }));
   const col = new Map(state.edges.map(([v, , c]) => [v, c]));
   const showNums = ctx.giant;
   for (const [v] of state.edges) {
@@ -124,8 +124,11 @@ function render(state, ctx) {
     const c = col.get(v);
     const mine = c === "g";
     const g = el("g", { class: "tinsel " + (mine ? "mine" : "theirs") + (ctx.interactive && mine ? " can" : ""), tabindex: ctx.interactive && mine ? 0 : null, "aria-label": `${mine ? "green" : "red"} tinsel ${v}` });
-    g.appendChild(el("line", { x1: X(from[0]), y1: Y(from[1]), x2: X(to[0]), y2: Y(to[1]), stroke: mine ? GREEN : RED, "stroke-width": ctx.giant ? 5 : 7, "stroke-linecap": "round" }));
-    g.appendChild(el("line", { x1: X(from[0]), y1: Y(from[1]), x2: X(to[0]), y2: Y(to[1]), stroke: "#fff", "stroke-opacity": 0.5, "stroke-width": 1.2, "stroke-dasharray": "2 5", "stroke-linecap": "round" }));
+    const L = { x1: X(from[0]), y1: Y(from[1]), x2: X(to[0]), y2: Y(to[1]), "stroke-linecap": "round" };
+    const wdt = ctx.giant ? 6 : 11;
+    g.appendChild(el("line", { ...L, stroke: mine ? GREEN : RED, "stroke-width": wdt }));
+    g.appendChild(el("line", { ...L, stroke: mine ? GREEN2 : RED2, "stroke-width": wdt * 0.45, "stroke-dasharray": `${wdt * 0.5} ${wdt * 0.9}`, opacity: 0.55 }));
+    g.appendChild(el("line", { ...L, stroke: "#fff", "stroke-opacity": 0.75, "stroke-width": wdt * 0.22, "stroke-dasharray": `1 ${wdt * 1.1}` }));
     g.appendChild(el("line", { x1: X(from[0]), y1: Y(from[1]), x2: X(to[0]), y2: Y(to[1]), stroke: "transparent", "stroke-width": 16, class: "hit" }));
     g.appendChild(el("title", { text: `Tinsel ${v} (${mine ? "green, yours" : "red, Krampus's"})` }));
     if (showNums) {
@@ -141,9 +144,12 @@ function render(state, ctx) {
   }
   // baubles at the tips
   const ch = childrenOf(state.edges);
+  const cols = ["#ffd23f", "#3f7fe0", "#ff7ea6", "#ffd23f", "#7b5ce0"];
   for (const [v] of state.edges) if (!(ch.get(v) || []).length) {
     const { to } = pos.get(v);
-    svg.appendChild(el("circle", { cx: X(to[0]), cy: Y(to[1]), r: ctx.giant ? 3 : 4.5, fill: "#e6b84a", class: "bauble" }));
+    const r = ctx.giant ? 4 : 8;
+    svg.appendChild(el("circle", { cx: X(to[0]), cy: Y(to[1]), r, fill: cols[v % cols.length], class: "bauble", "pointer-events": "none" }));
+    svg.appendChild(el("circle", { cx: X(to[0]) - r * 0.35, cy: Y(to[1]) - r * 0.35, r: r * 0.3, fill: "#fff", opacity: 0.7, "pointer-events": "none" }));
   }
   return svg;
 }

@@ -1,5 +1,5 @@
 import { html, el } from "./svg.js";
-import { village, vignette, pip, krampus, bellIcon, PLACES } from "./art.js";
+import { village, scene, pip, krampus, bellIcon, PLACES, THEME } from "./art.js";
 import { Krampus } from "./krampus.js";
 import { Music } from "./music.js";
 import GIANT from "./positions.js";
@@ -47,40 +47,53 @@ window.addEventListener("hashchange", route);
 
 function showVillage() {
   music.setTune("village");
+  document.body.dataset.theme = "village";
   const view = $("view");
   view.innerHTML = "";
-  const intro = html("section", { class: "intro" }, [
-    html("div", { class: "intro-text" }, [
+  const n = sealedCount();
+  const sealed = new Set(GAMES.filter((g) => server && server.sealed && server.sealed[g.id] != null).map((g) => g.id));
+  const names = Object.fromEntries(PLACES.map((p) => [p.id, p.id === "observatory" ? "The Observatory" : BY_ID[p.id].name]));
+  const { svg, groups } = village(names, (id) => (location.hash = "#/" + id), { sealed, bells: n });
+  for (const id of sealed) groups[id].classList.add("lit");
+  if (n === 7) groups.observatory.classList.add("lit", "open");
+  if (server && server.finished_at) svg.classList.add("flown");
+  const hero = html("section", { class: "hero village-hero" }, [
+    html("div", { class: "map-wrap" }, [svg]),
+    html("div", { class: "title-card" }, [
       html("p", { class: "kicker", text: "Puzzle 3 · December 2026" }),
       html("h1", { text: "The Night Before" }),
-      html("p", { class: "lead", html: "Krampus has stolen the seven silver bells from Santa's sleigh and hidden one in each corner of the village. In every place he will play you at its game, as often as you like, and he never loses a position he can win. To take a bell back, you must beat him in his own enormous position, by naming the winning move <i>before</i> you play it." }),
-      html("p", { class: "lead", html: "Bring all seven bells home and the Observatory opens, where Krampus waits with one last table." })
+      html("p", { class: "tagline", text: "Krampus plays every game perfectly. He has never played them all at once." }),
+      html("div", { class: "title-actions" }, [
+        html("a", { href: "#/tree", class: "btn primary", text: n ? "Keep going" : "Start at the Town Square Tree" }),
+        html("span", { class: "bell-count" }, [el("svg", { viewBox: "-16 -16 32 32", width: 22, height: 22, "aria-hidden": "true" }, [bellIcon(0, 0, 1, n > 0)]), `${n} of 7 bells home`])
+      ])
     ])
   ]);
-  view.appendChild(intro);
-  const { svg, groups } = village(Object.fromEntries(PLACES.map((p) => [p.id, p.id === "observatory" ? "The Observatory" : BY_ID[p.id].name])), (id) => (location.hash = "#/" + id));
-  const wrap = html("div", { class: "map-wrap" }, [svg]);
-  view.appendChild(wrap);
-  const n = sealedCount();
-  for (const g of GAMES) if (server && server.sealed && server.sealed[g.id] != null) {
-    groups[g.id].classList.add("lit");
-    groups[g.id].querySelector(".bell-icon").classList.add("lit");
-  }
-  svg.querySelectorAll(".sleigh-bells .bell-icon").forEach((b, i) => b.classList.toggle("lit", i < n));
-  if (n === 7) groups.observatory.classList.add("lit", "open"); else groups.observatory.classList.add("locked");
-  if (server && server.finished_at) svg.classList.add("flown");
-  view.appendChild(html("p", { class: "map-hint", text: "Tap a place to visit it (on a phone, swipe the map to see the whole village). Its lights come on when you bring its bell home." }));
+  view.appendChild(hero);
+  const panel = html("div", { class: "panel" });
+  panel.appendChild(html("section", { class: "story" }, [
+    speech(["Krampus has stolen the seven silver bells from Santa's sleigh, and hidden one in each corner of the village. Without them, the sleigh won't rise tonight!",
+      "In every place he'll play you at its game, as often as you like, and he never loses a position he can win. To take a bell back, you have to beat him in his own enormous position by naming the winning move <i>before</i> you play it.",
+      "Bring all seven bells home and the Observatory opens. Krampus will be waiting there with one last table."], "pip")
+  ]));
   const list = html("nav", { class: "place-list", "aria-label": "Places in the village" });
   for (const g of GAMES) {
-    const done = server && server.sealed && server.sealed[g.id] != null;
-    list.appendChild(html("a", { href: "#/" + g.id, class: "place-chip" + (done ? " done" : "") }, [
-      el("svg", { viewBox: "-16 -16 32 32", width: 18, height: 18, "aria-hidden": "true" }, [bellIcon(0, 0, 1, done)]),
-      `${g.numeral} · ${g.name}`
+    const done = sealed.has(g.id);
+    const t = THEME[g.id];
+    list.appendChild(html("a", { href: "#/" + g.id, class: "place-card" + (done ? " done" : ""), style: `--c1:${t.bg};--c2:${t.bg2}` }, [
+      html("span", { class: "pc-num", text: g.numeral }),
+      html("span", { class: "pc-name", text: g.name }),
+      html("span", { class: "pc-bell" }, [el("svg", { viewBox: "-16 -16 32 32", width: 24, height: 24, "aria-hidden": "true" }, [bellIcon(0, 0, 1, done)])])
     ]));
   }
-  list.appendChild(html("a", { href: "#/observatory", class: "place-chip obs" + (n === 7 ? " done" : "") }, ["The Observatory"]));
-  view.appendChild(list);
-  view.appendChild(boardSection());
+  const ot = THEME.observatory;
+  list.appendChild(html("a", { href: "#/observatory", class: "place-card obs" + (n === 7 ? " done" : " locked"), style: `--c1:${ot.bg};--c2:${ot.bg2}` }, [
+    html("span", { class: "pc-num", text: "★" }), html("span", { class: "pc-name", text: "The Observatory" }), html("span", { class: "pc-bell", text: n === 7 ? "open" : "locked" })
+  ]));
+  panel.appendChild(html("h2", { text: "The village" }));
+  panel.appendChild(list);
+  panel.appendChild(boardSection());
+  view.appendChild(panel);
   music.setBells(n);
 }
 
@@ -88,33 +101,34 @@ function showVillage() {
 
 function showSetting(game) {
   music.setTune(game.id);
+  document.body.dataset.theme = game.id;
   const view = $("view");
   view.innerHTML = "";
   const sealed = server && server.sealed && server.sealed[game.id];
-  view.appendChild(html("nav", { class: "crumbs" }, [html("a", { href: "#/", text: "← The village" })]));
-  const head = html("header", { class: "setting-head" }, [
-    vignette(game.id),
-    html("div", {}, [
-      html("p", { class: "kicker", text: `${game.numeral} · ${sealed ? "bell returned" : "bell missing"}` }),
-      html("h1", { text: game.name }),
-      speech(game.pip, "pip")
+  view.appendChild(sceneHero(game.id, game.numeral, game.name, sealed ? "Bell returned" : "Bell missing", !!sealed));
+  const panel = html("div", { class: "panel" });
+  panel.appendChild(speech(game.pip, "pip"));
+  panel.appendChild(html("section", { class: "rules" }, [html("h2", { text: "How to play" }), html("div", { class: "statement", html: game.rules })]));
+  panel.appendChild(playSection(game));
+  panel.appendChild(wagerSection(game));
+  view.appendChild(panel);
+}
+
+function sceneHero(id, numeral, name, status, done) {
+  const t = THEME[id];
+  return html("section", { class: "hero scene-hero", style: `--c1:${t.bg};--c2:${t.bg2}` }, [
+    scene(id),
+    html("a", { href: "#/", class: "back-btn", "aria-label": "Back to the village" }, ["‹ ", html("span", { text: "Village" })]),
+    html("div", { class: "scene-title" }, [
+      html("span", { class: "st-num", text: numeral }),
+      html("div", {}, [html("h1", { text: name }), html("span", { class: "st-status" + (done ? " done" : ""), text: status })])
     ])
   ]);
-  view.appendChild(head);
-
-  // the rules
-  view.appendChild(html("section", { class: "rules" }, [html("h2", { text: "The rules" }), html("div", { class: "statement", html: game.rules })]));
-
-  // free play
-  view.appendChild(playSection(game));
-
-  // the wager
-  view.appendChild(wagerSection(game));
 }
 
 function speech(lines, who) {
   const box = html("div", { class: "speech by-" + who });
-  const face = el("svg", { viewBox: "-40 -50 80 110", class: "face", "aria-hidden": "true" }, [who === "pip" ? pip(1) : krampus(0.9)]);
+  const face = el("svg", { viewBox: who === "pip" ? "-34 -50 68 104" : "-48 -64 96 160", class: "face", "aria-hidden": "true" }, [who === "pip" ? pip(1) : krampus(1)]);
   box.appendChild(face);
   box.appendChild(html("div", { class: "bubble" }, lines.map((l) => html("p", { html: l }))));
   return box;
@@ -323,14 +337,14 @@ function gate() {
 
 function showObservatory() {
   music.setTune("observatory");
-  const view = $("view");
-  view.innerHTML = "";
-  view.appendChild(html("nav", { class: "crumbs" }, [html("a", { href: "#/", text: "← The village" })]));
-  view.appendChild(html("header", { class: "setting-head" }, [vignette("observatory"), html("div", {}, [
-    html("p", { class: "kicker", text: "Christmas Eve" }), html("h1", { text: "The Observatory" }),
-    speech(["From up here you can see the whole village at once. That is the point.", "Krampus has set out the Last Table: one position from every place, all played together."], "pip")
-  ])]));
+  document.body.dataset.theme = "observatory";
+  const outer = $("view");
+  outer.innerHTML = "";
   const n = sealedCount();
+  outer.appendChild(sceneHero("observatory", "★", "The Observatory", n === 7 ? "Christmas Eve" : `${n} of 7 bells`, n === 7));
+  const view = html("div", { class: "panel" });
+  outer.appendChild(view);
+  view.appendChild(speech(["From up here you can see the whole village at once. That's the point.", "Krampus has set out the Last Table: one position from every place, all played together."], "pip"));
   if (n < 7 || !server || !server.table) {
     view.appendChild(html("div", { class: "statement locked-note", html: `<b>The Observatory is locked.</b> ${n} of 7 bells are back on the sleigh. Bring them all home and Mrs. Claus will open the door.` }));
     return;

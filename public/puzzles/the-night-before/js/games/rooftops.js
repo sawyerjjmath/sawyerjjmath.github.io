@@ -99,11 +99,17 @@ function render(state, ctx) {
   state.houses.forEach((h, hi) => {
     const x0 = gap + (hi % perRow) * (hw + gap), y0 = 20 + Math.floor(hi / perRow) * (hh + 150);
     // the house
-    svg.appendChild(el("path", { d: `M${x0} ${y0 + hh * 0.55} L ${x0 + hw / 2} ${y0 + 4} L ${x0 + hw} ${y0 + hh * 0.55} Z`, fill: "#f4f7fa", stroke: "#d7e2ec", "stroke-width": 2 }));
-    svg.appendChild(el("rect", { x: x0 + 14, y: y0 + hh * 0.55, width: hw - 28, height: hh * 0.75, fill: "#8a5a3c" }));
-    svg.appendChild(el("rect", { x: x0 + hw / 2 - 14, y: y0 + hh * 0.9, width: 28, height: hh * 0.4, fill: "#5b3d23" }));
-    svg.appendChild(el("rect", { x: x0 + 26, y: y0 + hh * 0.7, width: 26, height: 22, fill: "#f3d27a" }));
-    svg.appendChild(el("rect", { x: x0 + hw - 52, y: y0 + hh * 0.7, width: 26, height: 22, fill: "#f3d27a" }));
+    const walls = ["#3f7fe0", "#ffd23f", "#19a7a0", "#ff7ea6", "#ff9b3d", "#7b5ce0"], roofs = ["#24305e", "#c8342d", "#5a3fbe", "#24305e", "#c8342d", "#24305e"];
+    const wall = walls[hi % walls.length], roof = roofs[hi % roofs.length];
+    svg.appendChild(el("rect", { x: x0 + 14, y: y0 + hh * 0.55, width: hw - 28, height: hh * 0.75, fill: wall }));
+    svg.appendChild(el("rect", { x: x0 + hw - 26, y: y0 + hh * 0.55, width: 12, height: hh * 0.75, fill: "#000", opacity: 0.12 }));
+    svg.appendChild(el("path", { d: `M${x0} ${y0 + hh * 0.58} L ${x0 + hw / 2} ${y0 + 4} L ${x0 + hw} ${y0 + hh * 0.58} L ${x0 + hw - 12} ${y0 + hh * 0.62} L ${x0 + hw / 2} ${y0 + 22} L ${x0 + 12} ${y0 + hh * 0.62} Z`, fill: roof }));
+    svg.appendChild(el("path", { d: `M${x0 + 2} ${y0 + hh * 0.56} L ${x0 + hw / 2} ${y0 + 2} L ${x0 + hw - 2} ${y0 + hh * 0.56} L ${x0 + hw * 0.8} ${y0 + hh * 0.42} L ${x0 + hw * 0.7} ${y0 + hh * 0.36} L ${x0 + hw / 2} ${y0 + 18} L ${x0 + hw * 0.3} ${y0 + hh * 0.34} L ${x0 + hw * 0.18} ${y0 + hh * 0.45} Z`, fill: "#fff", opacity: 0.95 }));
+    svg.appendChild(el("path", { d: `M ${x0 + hw / 2 - 14} ${y0 + hh * 1.3} V ${y0 + hh * 0.98} Q ${x0 + hw / 2} ${y0 + hh * 0.88} ${x0 + hw / 2 + 14} ${y0 + hh * 0.98} V ${y0 + hh * 1.3} Z`, fill: "#6e3d1d" }));
+    for (const wx of [x0 + 26, x0 + hw - 52]) {
+      svg.appendChild(el("rect", { x: wx - 3, y: y0 + hh * 0.7 - 3, width: 32, height: 28, rx: 4, fill: "#fff6e3" }));
+      svg.appendChild(el("rect", { x: wx, y: y0 + hh * 0.7, width: 26, height: 22, rx: 2, fill: "#ffe27a" }));
+    }
     const pos = layoutHouse(h, x0, y0, hw, hh);
     for (const [a, b] of h.wires) {
       const [x1, y1] = pos.get(a), [x2, y2] = pos.get(b);
@@ -111,16 +117,17 @@ function render(state, ctx) {
       const d = curve && Math.abs(y1 - y2) < 30 && Math.abs(x1 - x2) > 60
         ? `M${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y2) + 40} ${x2} ${y2}`
         : `M${x1} ${y1} Q ${(x1 + x2) / 2} ${(y1 + y2) / 2 + 8} ${x2} ${y2}`;
-      svg.appendChild(el("path", { d, stroke: "#1f2b38", "stroke-width": 2, fill: "none" }));
+      svg.appendChild(el("path", { d, stroke: "#1a1530", "stroke-width": 2.5, fill: "none" }));
     }
     for (const v of h.bulbs) {
       const [x, y] = pos.get(v);
       const c = h.lit[v];
       const canL = ctx.interactive && !c && !blocked(h, v, "g");
       const g = el("g", { class: "bulb" + (canL ? " can" : "") + (c ? " lit-" + c : ""), tabindex: canL ? 0 : null, "aria-label": `bulb ${v}` + (c ? (c === "g" ? ", green" : ", red") : ", unlit") });
-      g.appendChild(el("rect", { x: x - 3, y: y - r - 3, width: 6, height: 5, fill: "#3a4654" }));
-      g.appendChild(el("ellipse", { cx: x, cy: y + 2, rx: r * 0.75, ry: r, fill: c === "g" ? "#3fae74" : c === "r" ? "#e0574b" : "#eef1f4", stroke: c ? "none" : "#a9b4bf", "stroke-width": 1.5 }));
-      if (c) g.appendChild(el("ellipse", { cx: x, cy: y + 2, rx: r * 1.6, ry: r * 1.8, fill: c === "g" ? "#3fae74" : "#e0574b", opacity: 0.18 }));
+      if (c) g.appendChild(el("ellipse", { cx: x, cy: y + 2, rx: r * 1.9, ry: r * 2.1, fill: c === "g" ? "#3cc7a2" : "#ff6a5c", opacity: 0.28 }));
+      g.appendChild(el("rect", { x: x - 4, y: y - r - 4, width: 8, height: 7, rx: 2, fill: "#5b6b8a" }));
+      g.appendChild(el("ellipse", { cx: x, cy: y + 2, rx: r * 0.78, ry: r, class: "bulb-glass", fill: c === "g" ? "#3cc7a2" : c === "r" ? "#ff5a4c" : "#e9eef6", stroke: c ? "none" : "#aab6cc", "stroke-width": 1.5 }));
+      g.appendChild(el("ellipse", { cx: x - r * 0.28, cy: y - r * 0.2, rx: r * 0.18, ry: r * 0.32, fill: "#fff", opacity: 0.75 }));
       const noG = !c && blocked(h, v, "g"), noR = !c && blocked(h, v, "r");
       if (noG || noR) g.appendChild(el("text", { x, y: y + 6, class: "axis mid tiny", text: noG && noR ? "×" : noG ? "r" : "g" }));
       g.appendChild(el("text", { x, y: y - r - 7, class: "axis mid tiny", text: v }));

@@ -63,13 +63,17 @@ function render(state, ctx) {
   state.beams.forEach((n, b) => {
     const y = 20 + b * rowH;
     svg.appendChild(el("text", { x: 14, y: y + 40, class: "axis big", text: LETTERS[b] }));
-    svg.appendChild(el("rect", { x: 44, y: y + 6, width: n * bs + 16, height: 10, rx: 4, fill: "#6b4a2e" }));
+    svg.appendChild(el("rect", { x: 44, y: y + 4, width: n * bs + 16, height: 14, rx: 6, fill: "#9a5a2c" }));
+    svg.appendChild(el("rect", { x: 44, y: y + 13, width: n * bs + 16, height: 5, rx: 2.5, fill: "#6e3d1d" }));
+    for (const bx of [50, 44 + n * bs + 4]) svg.appendChild(el("rect", { x: bx, y: y - 6, width: 8, height: 12, rx: 3, fill: "#6e3d1d" }));
     for (let i = 0; i < n; i++) {
       const cx = 60 + i * bs + bs / 2 - 8;
       const g = el("g", { class: "bell" + (ctx.interactive ? " can" : ""), tabindex: ctx.interactive ? 0 : null, "aria-label": `bell ${i + 1} on beam ${LETTERS[b]}` });
-      g.appendChild(el("line", { x1: cx, y1: y + 16, x2: cx, y2: y + 24, stroke: "#6b4a2e", "stroke-width": 2 }));
-      g.appendChild(el("path", { d: bellPath(cx, y + 24, 26), fill: "#e6b84a", stroke: "#b88a2a", "stroke-width": 1.5 }));
-      g.appendChild(el("circle", { cx, cy: y + 54, r: 3, fill: "#b88a2a" }));
+      g.appendChild(el("line", { x1: cx, y1: y + 16, x2: cx, y2: y + 24, stroke: "#6e3d1d", "stroke-width": 3 }));
+      g.appendChild(el("path", { d: bellPath(cx, y + 24, 28), fill: "#ffd23f", stroke: "#d9951a", "stroke-width": 2, class: "bell-body" }));
+      g.appendChild(el("path", { d: `M ${cx + 4} ${y + 30} Q ${cx + 13} ${y + 34} ${cx + 13} ${y + 50} L ${cx + 17} ${y + 53} H ${cx + 6} Z`, fill: "#d9951a", opacity: 0.35, "pointer-events": "none" }));
+      g.appendChild(el("path", { d: `M ${cx - 8} ${y + 46} Q ${cx - 8} ${y + 34} ${cx - 3} ${y + 30}`, stroke: "#fff", "stroke-width": 2.5, fill: "none", "stroke-linecap": "round", opacity: 0.8 }));
+      g.appendChild(el("circle", { cx, cy: y + 56, r: 4, fill: "#d9951a" }));
       g.appendChild(el("text", { x: cx, y: y + 72, class: "axis mid small", text: i + 1 }));
       g.appendChild(el("title", { text: `${LETTERS[b]}${i + 1}` }));
       groups.push({ b, i, g });

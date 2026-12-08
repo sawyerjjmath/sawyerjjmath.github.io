@@ -1,5 +1,7 @@
 import { html, el } from "./svg.js";
-import { village, scene, pip, krampus, bellIcon, PLACES, THEME } from "./art.js";
+import { pip, krampus, bellIcon } from "./art.js";
+import { buildWorld, WORLD_W, VIEW_H } from "./world.js";
+import { buildScene } from "./scenes.js";
 import { Krampus } from "./krampus.js";
 import { Music } from "./music.js";
 import GIANT from "./positions.js";
@@ -13,248 +15,360 @@ import field from "./games/field.js";
 
 const GAMES = [tree, kitchen, belfry, hangar, pond, rooftops, field];
 const BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]));
-const NAMES = Object.fromEntries(GAMES.map((g) => [g.id, `${g.numeral} · ${g.name}`]));
-NAMES.observatory = "The Observatory";
-const MAIL = "mailto:sawyerjacobson@college.harvard.edu?subject=The%20Night%20Before";
+const MAIL = "sawyerjacobson@college.harvard.edu";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const music = new Music();
 
 let sb = null, user = null, server = null, connected = false;
-
-/* ------------------------------------------------------------------ server */
+let worldScroll = 0;
+let cleanup = null;
 
 async function refresh() {
   if (!sb || !user) { server = null; return; }
   const { data, error } = await sb.rpc("nb_state");
   if (!error) server = data;
 }
-const sealedCount = () => (server ? GAMES.filter((g) => server.sealed && server.sealed[g.id] != null).length : 0);
+const sealedSet = () => new Set(GAMES.filter((g) => server && server.sealed && server.sealed[g.id] != null).map((g) => g.id));
 
 /* ------------------------------------------------------------------ router */
 
 function route() {
-  const id = (location.hash || "#/").replace(/^#\/?/, "");
-  window.scrollTo(0, 0);
-  if (!id) return showVillage();
+  if (cleanup) { cleanup(); cleanup = null; }
+  closeParchment();
+  const id = (location.hash || "").replace(/^#\/?/, "");
   if (id === "observatory") return showObservatory();
-  if (BY_ID[id]) return showSetting(BY_ID[id]);
-  showVillage();
+  if (BY_ID[id]) return showScene(BY_ID[id]);
+  showWorld();
 }
 window.addEventListener("hashchange", route);
+const go = (id) => { location.hash = id ? "#" + id : "#village"; };
 
-/* ------------------------------------------------------------------ village */
+/* ------------------------------------------------------------------ the village */
 
-function showVillage() {
+const STORY = [
+  "HELP! KRAMPUS STOLE OUR BELLS!",
+  "Without its seven silver bells, Santa's",
+  "sleigh can't fly tonight. Krampus hid one",
+  "in each corner of the village. He'll play",
+  "you at every game, as often as you like,",
+  "and he never loses a position he can win.",
+  "To win a bell back, name the winning move",
+  "in his giant position before you play it.",
+  "Bring all seven home and the Observatory",
+  "opens for one last game.   — Pip"
+];
+
+function showWorld() {
   music.setTune("village");
-  document.body.dataset.theme = "village";
-  const view = $("view");
-  view.innerHTML = "";
-  const n = sealedCount();
-  const sealed = new Set(GAMES.filter((g) => server && server.sealed && server.sealed[g.id] != null).map((g) => g.id));
-  const names = Object.fromEntries(PLACES.map((p) => [p.id, p.id === "observatory" ? "The Observatory" : BY_ID[p.id].name]));
-  const { svg, groups } = village(names, (id) => (location.hash = "#/" + id), { sealed, bells: n });
-  for (const id of sealed) groups[id].classList.add("lit");
-  if (n === 7) groups.observatory.classList.add("lit", "open");
+  document.body.dataset.view = "world";
+  const app = $("app");
+  app.innerHTML = "";
+  const sealed = sealedSet();
+  const names = Object.fromEntries(GAMES.map((g) => [g.id, g.name]));
+  names.observatory = "The Observatory";
+  const { svg, gramo } = buildWorld({ names, sealed, bells: sealed.size, story: STORY, onOpen: (id) => go(id), onMusic: toggleMusic });
+  const box = html("div", { class: "world", tabindex: 0 }, [svg]);
+  app.appendChild(box);
+  updateGramo(gramo);
   if (server && server.finished_at) svg.classList.add("flown");
-  const hero = html("section", { class: "hero village-hero" }, [
-    html("div", { class: "map-wrap" }, [svg]),
-    html("div", { class: "title-card" }, [
-      html("p", { class: "kicker", text: "Puzzle 3 · December 2026" }),
-      html("h1", { text: "The Night Before" }),
-      html("p", { class: "tagline", text: "Krampus plays every game perfectly. He has never played them all at once." }),
-      html("div", { class: "title-actions" }, [
-        html("a", { href: "#/tree", class: "btn primary", text: n ? "Keep going" : "Start at the Town Square Tree" }),
-        html("span", { class: "bell-count" }, [el("svg", { viewBox: "-16 -16 32 32", width: 22, height: 22, "aria-hidden": "true" }, [bellIcon(0, 0, 1, n > 0)]), `${n} of 7 bells home`])
-      ])
-    ])
-  ]);
-  view.appendChild(hero);
-  const panel = html("div", { class: "panel" });
-  panel.appendChild(html("section", { class: "story" }, [
-    speech(["Krampus has stolen the seven silver bells from Santa's sleigh, and hidden one in each corner of the village. Without them, the sleigh won't rise tonight!",
-      "In every place he'll play you at its game, as often as you like, and he never loses a position he can win. To take a bell back, you have to beat him in his own enormous position by naming the winning move <i>before</i> you play it.",
-      "Bring all seven bells home and the Observatory opens. Krampus will be waiting there with one last table."], "pip")
-  ]));
-  const list = html("nav", { class: "place-list", "aria-label": "Places in the village" });
-  for (const g of GAMES) {
-    const done = sealed.has(g.id);
-    const t = THEME[g.id];
-    list.appendChild(html("a", { href: "#/" + g.id, class: "place-card" + (done ? " done" : ""), style: `--c1:${t.bg};--c2:${t.bg2}` }, [
-      html("span", { class: "pc-num", text: g.numeral }),
-      html("span", { class: "pc-name", text: g.name }),
-      html("span", { class: "pc-bell" }, [el("svg", { viewBox: "-16 -16 32 32", width: 24, height: 24, "aria-hidden": "true" }, [bellIcon(0, 0, 1, done)])])
-    ]));
+  const crew = svg.querySelector(".crew-board");
+  if (crew) { crew.addEventListener("click", openCrew); crew.addEventListener("keydown", (e) => { if (e.key === "Enter") openCrew(); }); }
+  const size = () => {
+    const h = Math.max(520, window.innerHeight);
+    svg.style.height = h + "px";
+    svg.style.width = (h * WORLD_W) / VIEW_H + "px";
+  };
+  size();
+  box.scrollLeft = worldScroll;
+  box.scrollTop = box.scrollHeight;
+  let drag = null, moved = false;
+  box.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; drag = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop }; moved = false; });
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  function onMove(e) {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 6) { moved = true; box.classList.add("dragging"); }
+    box.scrollLeft = drag.l - dx; box.scrollTop = drag.t - dy;
   }
-  const ot = THEME.observatory;
-  list.appendChild(html("a", { href: "#/observatory", class: "place-card obs" + (n === 7 ? " done" : " locked"), style: `--c1:${ot.bg};--c2:${ot.bg2}` }, [
-    html("span", { class: "pc-num", text: "★" }), html("span", { class: "pc-name", text: "The Observatory" }), html("span", { class: "pc-bell", text: n === 7 ? "open" : "locked" })
-  ]));
-  panel.appendChild(html("h2", { text: "The village" }));
-  panel.appendChild(list);
-  panel.appendChild(boardSection());
-  view.appendChild(panel);
-  music.setBells(n);
+  function onUp() { drag = null; setTimeout(() => box.classList.remove("dragging"), 0); }
+  box.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  box.addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  box.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") box.scrollLeft += 160; if (e.key === "ArrowLeft") box.scrollLeft -= 160; });
+  const onResize = () => size();
+  window.addEventListener("resize", onResize);
+  cleanup = () => {
+    worldScroll = box.scrollLeft;
+    window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("resize", onResize);
+  };
+  music.setBells(sealed.size);
 }
 
-/* ------------------------------------------------------------------ a setting */
+function toggleMusic() {
+  music.toggle();
+  document.querySelectorAll(".gramophone").forEach(updateGramo);
+  document.querySelectorAll(".music-sign").forEach((b) => b.classList.toggle("on", music.on));
+}
+function updateGramo(g) {
+  if (!g) return;
+  g.classList.toggle("on", music.on);
+  const t = g.querySelector(".gramo-text");
+  if (t) t.textContent = music.on ? "music on" : "music off";
+}
 
-function showSetting(game) {
+/* ------------------------------------------------------------------ a place */
+
+function charSvg(who) {
+  return el("svg", { viewBox: who === "pip" ? "-36 -52 72 106" : "-50 -66 100 162", class: "char-svg", "aria-hidden": "true" }, [who === "pip" ? pip(1) : krampus(1)]);
+}
+
+function sceneShell(title) {
+  const shell = html("div", { class: "scene" });
+  const stage = html("div", { class: "stage" });
+  shell.appendChild(stage);
+  const back = html("button", { class: "wood back", type: "button", "aria-label": "Back to the village" }, ["‹ Village"]);
+  back.addEventListener("click", () => go(""));
+  const msign = html("button", { class: "wood round music-sign", type: "button", "aria-label": "Music on or off", title: "Music" }, ["♪"]);
+  msign.addEventListener("click", toggleMusic);
+  const plank = html("div", { class: "title-plank" }, [title]);
+  const pipBox = html("div", { class: "char by-pip" }, [charSvg("pip"), html("div", { class: "bubble", role: "status", "aria-live": "polite" })]);
+  const krBox = html("div", { class: "char by-krampus" }, [html("div", { class: "bubble", role: "status", "aria-live": "polite" }), charSvg("krampus")]);
+  const signs = html("div", { class: "signs" });
+  const planks = html("div", { class: "planks" });
+  const talk = html("div", { class: "talk" }, [pipBox, krBox]);
+  shell.append(back, msign, plank, signs, talk, planks);
+  $("app").innerHTML = "";
+  $("app").appendChild(shell);
+  msign.classList.toggle("on", music.on);
+  const say = (who, text) => {
+    const b = (who === "pip" ? pipBox : krBox).querySelector(".bubble");
+    b.innerHTML = text;
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+  };
+  return { shell, stage, signs, planks, say };
+}
+
+function placeBoard(sceneSvg, slot, board, fit) {
+  board.setAttribute("x", slot.x); board.setAttribute("y", slot.y);
+  board.setAttribute("width", slot.w); board.setAttribute("height", slot.h);
+  board.setAttribute("preserveAspectRatio", fit);
+  board.classList.add("in-scene");
+  sceneSvg.appendChild(board);
+}
+
+function dims() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const portrait = vh > vw * 1.05;
+  const W = portrait ? 900 : 1600;
+  return { W, H: Math.round((W * vh) / vw), portrait };
+}
+
+function showScene(game) {
   music.setTune(game.id);
-  document.body.dataset.theme = game.id;
-  const view = $("view");
-  view.innerHTML = "";
+  document.body.dataset.view = game.id;
   const sealed = server && server.sealed && server.sealed[game.id];
-  view.appendChild(sceneHero(game.id, game.numeral, game.name, sealed ? "Bell returned" : "Bell missing", !!sealed));
-  const panel = html("div", { class: "panel" });
-  panel.appendChild(speech(game.pip, "pip"));
-  panel.appendChild(html("section", { class: "rules" }, [html("h2", { text: "How to play" }), html("div", { class: "statement", html: game.rules })]));
-  panel.appendChild(playSection(game));
-  panel.appendChild(wagerSection(game));
-  view.appendChild(panel);
-}
-
-function sceneHero(id, numeral, name, status, done) {
-  const t = THEME[id];
-  return html("section", { class: "hero scene-hero", style: `--c1:${t.bg};--c2:${t.bg2}` }, [
-    scene(id),
-    html("a", { href: "#/", class: "back-btn", "aria-label": "Back to the village" }, ["‹ ", html("span", { text: "Village" })]),
-    html("div", { class: "scene-title" }, [
-      html("span", { class: "st-num", text: numeral }),
-      html("div", {}, [html("h1", { text: name }), html("span", { class: "st-status" + (done ? " done" : ""), text: status })])
-    ])
-  ]);
-}
-
-function speech(lines, who) {
-  const box = html("div", { class: "speech by-" + who });
-  const face = el("svg", { viewBox: who === "pip" ? "-34 -50 68 104" : "-48 -64 96 160", class: "face", "aria-hidden": "true" }, [who === "pip" ? pip(1) : krampus(1)]);
-  box.appendChild(face);
-  box.appendChild(html("div", { class: "bubble" }, lines.map((l) => html("p", { html: l }))));
-  return box;
-}
-
-function playSection(game) {
-  const sec = html("section", { class: "play" }, [html("h2", {}, ["Play Krampus ", html("span", { class: "aside", text: "free, as often as you like" })])]);
+  const ui = sceneShell(`${game.numeral} · ${game.name}`);
   const k = new Krampus(game);
-  let state = game.random(), history = [], turn = null, editing = false, busy = false;
-  const status = html("p", { class: "status", "aria-live": "polite" });
-  const boardBox = html("div", { class: "board-box" });
-  const editBox = html("div", { class: "edit-box" });
-  const say = (t, cls = "") => { status.className = "status " + cls; status.innerHTML = t; };
+  let mode = "practice", state = game.random(), history = [], turn = null, editing = false, busy = false;
+  let view = null;
 
-  const btnYou = html("button", { type: "button", class: "primary", text: "You move first" });
-  const btnHim = html("button", { type: "button", text: "Krampus moves first" });
-  const btnAsk = html("button", { type: "button", text: "Ask Krampus who wins" });
-  const btnUndo = html("button", { type: "button", text: "Undo" });
-  const btnEdit = html("button", { type: "button", text: "Set up a position" });
-  const controls = html("div", { class: "controls" }, [btnYou, btnHim, btnAsk, btnUndo, btnEdit]);
+  const tabP = html("button", { class: "wood tab", type: "button" }, ["Practice"]);
+  const tabW = html("button", { class: "wood tab", type: "button" }, ["Krampus's wager"]);
+  const help = html("button", { class: "wood round", type: "button", "aria-label": "How to play", title: "How to play" }, ["?"]);
+  ui.signs.append(tabP, tabW, help);
+  tabP.addEventListener("click", () => setMode("practice"));
+  tabW.addEventListener("click", () => setMode("wager"));
+  help.addEventListener("click", () => openParchment(`<h2>How to play</h2>${game.rules}<p class="fine">${game.pip.join(" ")}</p>`));
 
   function draw() {
-    boardBox.innerHTML = "";
-    if (editing && game.editRender) boardBox.appendChild(game.editRender(state, (s) => { state = s; draw(); }));
-    else boardBox.appendChild(game.render(state, { interactive: turn === "L" && !busy, onMove: yourMove, onNote: (t) => say(t) }));
-    editBox.innerHTML = "";
-    if (editing) editBox.appendChild(game.editor(state, (s) => { state = s; turn = null; history = []; draw(); say("New position set. Choose who moves first."); }));
-    btnUndo.disabled = !history.length || busy;
-    btnAsk.disabled = busy;
-    btnEdit.textContent = editing ? "Done" : "Set up a position";
+    const { W, H, portrait } = dims();
+    const scene = buildScene(game.id, W, H, portrait);
+    ui.stage.innerHTML = "";
+    ui.stage.appendChild(scene.svg);
+    let board;
+    if (mode === "wager") {
+      board = game.render(GIANT[game.id], { giant: true, interactive: false, inScene: true });
+      if (board.tagName.toLowerCase() !== "svg") {
+        const fo = el("foreignObject", { x: scene.slot.x, y: scene.slot.y + scene.slot.h * 0.2, width: scene.slot.w, height: scene.slot.h * 0.6 });
+        fo.appendChild(board);
+        scene.svg.appendChild(fo);
+        view = null;
+      } else {
+        placeBoard(scene.svg, scene.slot, board, "xMidYMid meet");
+        view = panZoom(board, scene.slot.w / scene.slot.h);
+      }
+    } else if (editing && game.editRender) {
+      board = game.editRender(state, (s) => { state = s; draw(); });
+      placeBoard(scene.svg, scene.slot, board, scene.fit);
+    } else {
+      board = game.render(state, { interactive: turn === "L" && !busy, inScene: true, onMove: yourMove, onNote: (t) => ui.say("pip", t) });
+      placeBoard(scene.svg, scene.slot, board, scene.fit);
+    }
+    drawPlanks();
+  }
+
+  function drawPlanks() {
+    ui.planks.innerHTML = "";
+    tabP.classList.toggle("on", mode === "practice");
+    tabW.classList.toggle("on", mode === "wager");
+    if (mode === "wager") {
+      const plus = html("button", { class: "wood small", type: "button", "aria-label": "Zoom in" }, ["+"]);
+      const minus = html("button", { class: "wood small", type: "button", "aria-label": "Zoom out" }, ["−"]);
+      const fit = html("button", { class: "wood small", type: "button" }, ["Fit"]);
+      const seal = html("button", { class: "wood red", type: "button" }, [sealed ? "Bell returned ✓" : "Seal your answer"]);
+      plus.addEventListener("click", () => view && view.zoom(1.4));
+      minus.addEventListener("click", () => view && view.zoom(1 / 1.4));
+      fit.addEventListener("click", () => view && view.reset());
+      seal.addEventListener("click", () => openSeal(game.id, game.answerHint, game.answerForm, game.wager));
+      if (game.id !== "belfry") ui.planks.append(minus, plus, fit);
+      ui.planks.append(seal);
+      return;
+    }
+    if (editing) {
+      const ed = game.editor(state, (s) => { state = s; turn = null; history = []; draw(); ui.say("pip", "New position set. Who goes first?"); });
+      ed.classList.add("wood-panel");
+      const done = html("button", { class: "wood", type: "button" }, ["Done"]);
+      done.addEventListener("click", () => { editing = false; draw(); ui.say("pip", "Who goes first?"); });
+      ui.planks.append(ed, done);
+      return;
+    }
+    const b1 = html("button", { class: "wood green", type: "button" }, ["You go first"]);
+    const b2 = html("button", { class: "wood", type: "button" }, ["Krampus first"]);
+    const b3 = html("button", { class: "wood", type: "button" }, ["Who wins?"]);
+    const b4 = html("button", { class: "wood", type: "button", disabled: !history.length || busy ? "" : null }, ["Undo"]);
+    const b5 = html("button", { class: "wood", type: "button" }, ["Set up"]);
+    b1.addEventListener("click", () => start("L"));
+    b2.addEventListener("click", () => start("R"));
+    b3.addEventListener("click", ask);
+    b4.addEventListener("click", () => { if (history.length) { state = history.pop(); turn = "L"; draw(); ui.say("krampus", "Fine. Take it back."); } });
+    b5.addEventListener("click", () => { editing = true; turn = null; draw(); ui.say("pip", game.editRender ? "Tap the board to change it, or use the controls below." : "Change the position below."); });
+    ui.planks.append(b1, b2, b3, b4, b5);
+  }
+
+  function setMode(m) {
+    mode = m; editing = false; turn = null;
+    if (m === "wager") {
+      ui.say("krampus", game.wager);
+      ui.say("pip", sealed ? `You won this bell back with <b>${esc(sealed)}</b>!` : game.id === "belfry" ? "Far too many bells to draw! Work out what each beam is worth, then seal your answer." : "This is the big one. Drag to look around and zoom in to read the numbers. Seal your answer when you're sure.");
+    } else {
+      ui.say("pip", game.pip[0] + " " + game.pip[1]);
+      ui.say("krampus", "Practise all you like. I play perfectly.");
+    }
+    draw();
   }
 
   function start(who) {
-    if (!game.cap(state)) { say("That position is too big for a friendly game. Krampus only plays big positions for a bell.", "no"); return; }
-    editing = false;
-    history = [];
-    turn = who;
-    draw();
-    if (who === "R") krampusMove(); else checkStuck();
+    if (!game.cap(state)) { ui.say("krampus", "Too big for a friendly game. I only play big positions for a bell."); return; }
+    editing = false; history = []; turn = who; draw();
+    if (who === "R") krampusMove(); else if (!stuck()) ui.say("krampus", "Your move.");
   }
-
-  function checkStuck() {
-    if (turn === "L" && !game.moves(state, "L").length) { turn = null; say("You have no move left. <b>Krampus wins.</b>", "no"); music.sting(); draw(); return true; }
-    if (turn === "L") say("Your move.");
+  function stuck() {
+    if (turn === "L" && !game.moves(state, "L").length) { turn = null; ui.say("krampus", "You have no move left. <b>I win!</b> Again?"); music.sting(); draw(); return true; }
     return false;
   }
-
   function yourMove(next, label) {
     if (turn !== "L" || busy) return;
-    history.push(state);
-    state = next;
-    turn = "R";
-    draw();
-    krampusMove(label);
+    history.push(state); state = next; turn = "R"; draw(); krampusMove(label);
   }
-
-  function krampusMove(yourLabel) {
+  function krampusMove(label) {
     busy = true;
-    say((yourLabel ? `You played ${esc(yourLabel)}. ` : "") + "Krampus is thinking …");
+    ui.say("krampus", (label ? `You played ${esc(label)}. ` : "") + "Hmm …");
     draw();
     setTimeout(() => {
       const m = k.choose(state);
       busy = false;
-      if (!m) { turn = null; say((yourLabel ? `You played ${esc(yourLabel)}. ` : "") + "Krampus has no move left. <b>You win!</b>", "ok"); music.chime(); draw(); return; }
-      state = m.next;
-      turn = "L";
-      draw();
-      if (!checkStuck()) say(`Krampus played ${esc(m.move)}. Your move.`);
-    }, 450 + Math.random() * 350);
+      if (!m) { turn = null; ui.say("krampus", "I have no move left. <b>You win</b> … this time."); music.chime(); draw(); return; }
+      state = m.next; turn = "L"; draw();
+      if (!stuck()) ui.say("krampus", `I play ${esc(m.move)}. Your move.`);
+    }, 500 + Math.random() * 400);
+  }
+  function ask() {
+    if (!game.cap(state)) { ui.say("krampus", "Too big for me to bother with."); return; }
+    const o = k.outcome(state);
+    ui.say("krampus", `From here: if you move first, ${o.youFirst ? "you win" : "I win"}. If I move first, ${o.krampusFirst ? "I win" : "you win"}.`);
   }
 
-  btnYou.addEventListener("click", () => start("L"));
-  btnHim.addEventListener("click", () => start("R"));
-  btnAsk.addEventListener("click", () => {
-    if (!game.cap(state)) { say("“Too big for me to bother with,” says Krampus.", "no"); return; }
-    const o = k.outcome(state);
-    const a = o.youFirst ? "you win" : "I win";
-    const b = o.krampusFirst ? "I win" : "you win";
-    say(`Krampus: “From here, if you move first, ${a}. If I move first, ${b}.”`);
+  setMode("practice");
+  let t = null;
+  const onResize = () => { clearTimeout(t); t = setTimeout(draw, 120); };
+  window.addEventListener("resize", onResize);
+  cleanup = () => window.removeEventListener("resize", onResize);
+}
+
+/* pan and zoom a board inside its slot by changing its viewBox */
+function panZoom(svg, slotAspect = 1.6) {
+  const vb0 = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+  let [x, y, w, h] = vb0;
+  const apply = () => svg.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+  const start = () => {
+    [x, y, w, h] = vb0;
+    // a very wide board starts zoomed in on its left end, so it is readable at once
+    if (vb0[2] / vb0[3] > slotAspect * 2.5) { h = Math.max(vb0[3], 1); w = h * slotAspect * 1.6; }
+    apply();
+  };
+  const zoom = (f, cx = x + w / 2, cy = y + h / 2) => {
+    const nw = Math.min(vb0[2] * 1.2, Math.max(vb0[2] / 40, w / f)), nh = (nw * h) / w;
+    x = cx - ((cx - x) * nw) / w; y = cy - ((cy - y) * nh) / h; w = nw; h = nh; apply();
+  };
+  let drag = null;
+  svg.addEventListener("pointerdown", (e) => { drag = { px: e.clientX, py: e.clientY, x, y }; svg.setPointerCapture(e.pointerId); svg.classList.add("grabbing"); });
+  svg.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const r = svg.getBoundingClientRect();
+    const s = Math.max(w / r.width, h / r.height);
+    x = drag.x - (e.clientX - drag.px) * s; y = drag.y - (e.clientY - drag.py) * s; apply();
   });
-  btnUndo.addEventListener("click", () => { if (history.length) { state = history.pop(); turn = "L"; draw(); say("Taken back. Your move."); } });
-  btnEdit.addEventListener("click", () => { editing = !editing; turn = null; draw(); say(editing ? "Change the position, then choose who moves first." : "Choose who moves first."); });
-
-  sec.appendChild(controls);
-  sec.appendChild(editBox);
-  sec.appendChild(boardBox);
-  sec.appendChild(status);
-  draw();
-  say("Choose who moves first, or set up a position of your own.");
-  return sec;
+  svg.addEventListener("pointerup", () => { drag = null; svg.classList.remove("grabbing"); });
+  svg.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    const s = Math.max(w / r.width, h / r.height);
+    const cx = x + (e.clientX - r.left - (r.width - w / s) / 2) * s, cy = y + (e.clientY - r.top - (r.height - h / s) / 2) * s;
+    zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, cx, cy);
+  }, { passive: false });
+  start();
+  return { zoom, reset: () => { [x, y, w, h] = vb0; apply(); } };
 }
 
-function wagerSection(game) {
-  const sec = html("section", { class: "wager" }, [html("h2", {}, ["Krampus's wager ", html("span", { class: "aside", text: "three seals" })])]);
-  sec.appendChild(speech([game.wager], "krampus"));
-  const giant = game.render(GIANT[game.id], { giant: true, interactive: false });
-  const scroller = html("div", { class: "giant-scroll", tabindex: 0, "aria-label": "Krampus's position; scroll to see all of it" }, [giant]);
-  sec.appendChild(scroller);
-  if (game.id === "tree") requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; });
-  sec.appendChild(sealBox(game.id, game.answerHint, game.answerForm));
-  return sec;
-}
+/* ------------------------------------------------------------------ parchment (seals, rules, sign-in) */
 
-/* ------------------------------------------------------------------ seals */
+function openParchment(inner, onBuild) {
+  closeParchment();
+  const close = html("button", { class: "wood round close", type: "button", "aria-label": "Close" }, ["×"]);
+  const body = html("div", { class: "parch-body", html: typeof inner === "string" ? inner : "" });
+  const p = html("div", { class: "parchment-wrap", role: "dialog", "aria-modal": "true" }, [html("div", { class: "parchment" }, [close, body])]);
+  close.addEventListener("click", closeParchment);
+  p.addEventListener("click", (e) => { if (e.target === p) closeParchment(); });
+  document.body.appendChild(p);
+  if (onBuild) onBuild(body);
+  setTimeout(() => (body.querySelector("input") || close).focus(), 50);
+}
+function closeParchment() { document.querySelectorAll(".parchment-wrap").forEach((x) => x.remove()); }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeParchment(); });
+
+function openSeal(id, hint, form, wager) {
+  openParchment("", (body) => {
+    body.appendChild(html("h2", { text: id === "table" ? "The Last Table" : id === "rematch" ? "The Rematch" : "Krampus's wager" }));
+    body.appendChild(html("p", { html: wager }));
+    body.appendChild(sealBox(id, hint, form));
+  });
+}
 
 function sealBox(id, hint, form) {
   const box = html("div", { class: "seal-box" });
   const verdict = html("div", { class: "verdict", "aria-live": "polite" });
   const draw = () => {
     box.innerHTML = "";
-    if (!connected) { box.appendChild(html("p", { class: "fine", text: "The seals open soon. You can play Krampus as much as you like in the meantime." })); return; }
-    if (!user) { box.appendChild(gate()); return; }
-    const sealed = server && server.sealed && server.sealed[id];
+    if (!connected) { box.appendChild(html("p", { class: "fine", text: "Krampus isn't taking seals just yet. They open soon; practise as much as you like in the meantime." })); return; }
+    if (!user) { box.appendChild(gate(draw)); return; }
+    const done = server && server.sealed && server.sealed[id];
     const left = server ? server.remaining[id] : 0, max = server ? server.limits[id] : 3;
-    const pips = html("span", { class: "pips", "aria-label": `${left} of ${max} seals left` },
-      Array.from({ length: max }, (_, j) => html("span", { class: "pip" + (j < left ? " full" : "") })).concat([html("span", { text: ` ${left} of ${max}` })]));
-    if (sealed) {
-      box.appendChild(html("p", { class: "verdict ok", html: `Sealed · <b>${esc(sealed)}</b>. The bell is home.` }));
-      return;
-    }
-    if (left <= 0) {
-      box.appendChild(html("p", { class: "verdict no", html: `Every seal is spent. The bell stays with Krampus, but your reasoning is welcome: <a href="${MAIL}">write in</a>.` }));
-      return;
-    }
+    if (done) { box.appendChild(html("p", { class: "verdict ok", html: `Sealed · <b>${esc(done)}</b>. ${id === "table" ? "The sleigh rises!" : "The bell is home."}` })); return; }
+    if (left <= 0) { box.appendChild(html("p", { class: "verdict no", html: `Every seal is spent. Your reasoning is still welcome: write to ${MAIL}.` })); return; }
+    const pips = html("span", { class: "pips", "aria-label": `${left} of ${max} seals left` }, Array.from({ length: max }, (_, j) => html("span", { class: "pip" + (j < left ? " full" : "") })).concat([html("span", { text: ` ${left} of ${max} seals left` })]));
     const inp = html("input", { autocomplete: "off", spellcheck: "false", placeholder: hint, "aria-label": "Your answer" });
-    const btn = html("button", { type: "submit", class: "primary", text: "Seal" });
+    const btn = html("button", { type: "submit", class: "wood red" }, ["Seal"]);
     let confirm = null;
     const f = html("form", { class: "row" }, [inp, btn]);
     inp.addEventListener("input", () => { if (confirm !== null) { confirm = null; btn.textContent = "Seal"; verdict.textContent = ""; } });
@@ -270,53 +384,42 @@ function sealBox(id, hint, form) {
       if (error || !data) { verdict.className = "verdict no"; verdict.textContent = "Couldn't reach Krampus. Try again."; return; }
       server = data.state || server;
       if (data.result === "sealed") { music.chime(); celebrate(id); draw(); return; }
-      if (data.result === "wrong") { music.sting(); draw(); verdict.className = "verdict no"; verdict.textContent = `Krampus grins. “No.” ${server.remaining[id]} ${server.remaining[id] === 1 ? "seal remains" : "seals remain"}.`; box.appendChild(verdict); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); return; }
-      if (data.result === "malformed") { verdict.className = "verdict no"; verdict.textContent = "Krampus doesn't recognise that form."; return; }
-      if (data.result === "locked") { verdict.className = "verdict no"; verdict.textContent = "Not yet: bring every bell home first."; return; }
-      draw();
+      if (data.result === "wrong") { music.sting(); draw(); verdict.className = "verdict no"; verdict.textContent = `Krampus grins. “No.” ${server.remaining[id]} ${server.remaining[id] === 1 ? "seal remains" : "seals remain"}.`; box.appendChild(verdict); return; }
+      verdict.className = "verdict no"; verdict.textContent = data.result === "locked" ? "Not yet: bring every bell home first." : "Krampus doesn't recognise that form.";
     });
-    box.appendChild(html("div", { class: "seal-head" }, [html("span", { text: "Your answer" }), pips]));
-    box.appendChild(f);
-    box.appendChild(verdict);
+    box.append(html("div", { class: "seal-head" }, [html("span", { text: "Your answer" }), pips]), f, verdict);
   };
   draw();
-  sealBoxes.push(draw);
   return box;
 }
-let sealBoxes = [];
 
 function celebrate(id) {
-  const n = sealedCount();
+  const n = sealedSet().size;
   music.setBells(n);
   const toast = html("div", { class: "toast", role: "status" }, [
-    el("svg", { viewBox: "-20 -20 40 40", width: 34, height: 34, "aria-hidden": "true" }, [bellIcon(0, 0, 1.3, true)]),
-    html("span", { html: id === "table" ? "<b>The sleigh rises!</b> Sign the crew list on the village page." : id === "rematch" ? "<b>Crowned.</b> Krampus bows, very slightly." : `<b>A bell comes home.</b> ${n} of 7 back on the sleigh.` })
+    el("svg", { viewBox: "-20 -20 40 40", width: 40, height: 40, "aria-hidden": "true" }, [bellIcon(0, 0, 1.4, true)]),
+    html("span", { html: id === "table" ? "<b>The sleigh rises!</b> Sign the crew list at the post office." : id === "rematch" ? "<b>Crowned.</b> Krampus bows, very slightly." : `<b>A bell comes home!</b> ${n} of 7 on the sleigh.` })
   ]);
   document.body.appendChild(toast);
   setTimeout(() => toast.classList.add("go"), 3600);
   setTimeout(() => toast.remove(), 4400);
-  updateLedger();
 }
 
-/* ------------------------------------------------------------------ sign-in */
-
 let pendingEmail = "";
-function gate() {
+function gate(after) {
   const box = html("div", { class: "gate" });
   const msg = html("p", { class: "msg", "aria-live": "polite" });
   const email = html("input", { type: "email", autocomplete: "email", placeholder: "you@example.com", "aria-label": "Email", required: "" });
-  const f1 = html("form", { class: "row" }, [email, html("button", { type: "submit", class: "primary", text: "Send code" })]);
+  const f1 = html("form", { class: "row" }, [email, html("button", { type: "submit", class: "wood green" }, ["Send code"])]);
   const code = html("input", { inputmode: "numeric", autocomplete: "one-time-code", placeholder: "code", "aria-label": "Code from email", maxlength: 10 });
-  const f2 = html("form", { class: "row", hidden: "" }, [code, html("button", { type: "submit", class: "primary", text: "Enter" })]);
-  box.appendChild(html("p", { html: "To seal an answer, sign in with your email. A one-time code is sent there; each email gets one set of seals." }));
+  const f2 = html("form", { class: "row", hidden: "" }, [code, html("button", { type: "submit", class: "wood green" }, ["Enter"])]);
+  box.appendChild(html("p", { html: "Krampus wants to know who you are. Sign in with your email: a one-time code is sent there, and each email gets one set of seals." }));
   box.append(f1, f2, msg, html("p", { class: "fine", text: "Your email is only used to sign you in and is never shown. The crew list uses a name you choose." }));
   f1.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    msg.textContent = "Sending …";
+    e.preventDefault(); msg.textContent = "Sending …";
     const { error } = await sb.auth.signInWithOtp({ email: email.value.trim(), options: { shouldCreateUser: true } });
     if (error) { msg.textContent = error.message || "Couldn't send a code."; return; }
-    pendingEmail = email.value.trim();
-    f1.hidden = true; f2.hidden = false; msg.textContent = `A code is on its way to ${pendingEmail}.`; code.focus();
+    pendingEmail = email.value.trim(); f1.hidden = true; f2.hidden = false; msg.textContent = `A code is on its way to ${pendingEmail}.`; code.focus();
   });
   f2.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -327,125 +430,103 @@ function gate() {
     if (error) { msg.textContent = "That code didn't work. Check it, or send a new one."; return; }
     user = data.user || (data.session && data.session.user);
     await refresh();
-    updateLedger();
-    route();
+    after();
   });
   return box;
+}
+
+/* ------------------------------------------------------------------ the crew list (at the post office) */
+
+function openCrew() {
+  openParchment("", async (body) => {
+    body.appendChild(html("h2", { text: "The sleigh crew" }));
+    body.appendChild(html("p", { text: "Everyone who has won the Last Table and flown the sleigh, in order." }));
+    const ol = html("ol", { class: "board-list" });
+    const empty = html("p", { class: "board-empty", text: connected ? "Nobody has flown the sleigh yet." : "The crew list opens with the seals." });
+    body.append(ol, empty);
+    if (server && server.finished_at) {
+      const inp = html("input", { maxlength: 24, placeholder: "your name for the crew list", value: server.display_name || "" });
+      const m = html("p", { class: "msg" });
+      const f = html("form", { class: "row" }, [inp, html("button", { type: "submit", class: "wood green" }, ["Sign"])]);
+      f.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nm = inp.value.trim();
+        if (!/^[\p{L}\p{N} ._'-]{1,24}$/u.test(nm)) { m.textContent = "Use 1–24 letters, numbers, spaces or . _ ' -"; return; }
+        const { data, error } = await sb.rpc("nb_set_name", { p_name: nm });
+        if (error) { m.textContent = error.message || "Couldn't sign."; return; }
+        server = data; m.textContent = `Signed as “${data.display_name}”.`;
+      });
+      body.append(f, m);
+    }
+    if (!connected) return;
+    const { data } = await sb.rpc("nb_leaderboard");
+    if (!data) return;
+    for (const r of data.board) ol.appendChild(html("li", {}, [html("span", { class: "n", text: r.name }), r.crowned ? html("span", { class: "crown", text: " ♛" }) : null]));
+    empty.hidden = data.board.length > 0;
+  });
 }
 
 /* ------------------------------------------------------------------ the Observatory */
 
 function showObservatory() {
   music.setTune("observatory");
-  document.body.dataset.theme = "observatory";
-  const outer = $("view");
-  outer.innerHTML = "";
-  const n = sealedCount();
-  outer.appendChild(sceneHero("observatory", "★", "The Observatory", n === 7 ? "Christmas Eve" : `${n} of 7 bells`, n === 7));
-  const view = html("div", { class: "panel" });
-  outer.appendChild(view);
-  view.appendChild(speech(["From up here you can see the whole village at once. That's the point.", "Krampus has set out the Last Table: one position from every place, all played together."], "pip"));
-  if (n < 7 || !server || !server.table) {
-    view.appendChild(html("div", { class: "statement locked-note", html: `<b>The Observatory is locked.</b> ${n} of 7 bells are back on the sleigh. Bring them all home and Mrs. Claus will open the door.` }));
-    return;
+  document.body.dataset.view = "observatory";
+  const n = sealedSet().size;
+  const ui = sceneShell("★ · The Observatory");
+  const open = n === 7 && server && server.table;
+  let which = "table";
+  const tabs = [];
+  if (open) {
+    const t1 = html("button", { class: "wood tab on", type: "button" }, ["The Last Table"]);
+    t1.addEventListener("click", () => { which = "table"; draw(); });
+    tabs.push(t1);
+    if (server.sealed && server.sealed.table && server.rematch) {
+      const t2 = html("button", { class: "wood tab", type: "button" }, ["The Rematch"]);
+      t2.addEventListener("click", () => { which = "rematch"; draw(); });
+      tabs.push(t2);
+    }
+    ui.signs.append(...tabs);
   }
-  view.appendChild(html("section", { class: "rules" }, [html("h2", { text: "The Last Table" }), html("div", { class: "statement", html:
-    "<p>All seven positions below are played at once. On your turn you make one move in <b>any one</b> of them, by that place's rules; Krampus does the same. Whoever cannot move anywhere loses.</p><p>It is your move. Name the move that makes you sure of winning: the place's numeral and the move, for example <i>II b5</i>.</p>" })]));
-  view.appendChild(tableView(server.table));
-  view.appendChild(sealBox("table", "a numeral and a move, like II b5", (s) => /^\s*(i|ii|iii|iv|v|vi|vii)\s+\S+/i.test(s)));
-  if (server.sealed && server.sealed.table && server.rematch) {
-    view.appendChild(html("section", { class: "rules" }, [html("h2", { text: "The Rematch, for the crown" }), html("div", { class: "statement", html:
-      "<p>The sleigh has risen. Krampus, sulking, sets out a second, larger table on the same terms. Win it and you are crowned.</p>" })]));
-    view.appendChild(tableView(server.rematch));
-    view.appendChild(sealBox("rematch", "a numeral and a move, like II b5", (s) => /^\s*(i|ii|iii|iv|v|vi|vii)\s+\S+/i.test(s)));
-  }
-}
-
-function tableView(t) {
-  const grid = html("div", { class: "table-grid" });
-  for (const g of GAMES) {
-    const item = Object.values(t).find((x) => x.kind === g.id);
-    const key = Object.keys(t).find((k) => t[k] === item);
-    if (!item) continue;
-    const card = html("div", { class: "table-card" }, [html("h3", { text: `${key} · ${g.name}` })]);
-    const board = g.render(item.state, { giant: false, interactive: false });
-    card.appendChild(html("div", { class: "giant-scroll small" }, [board]));
-    grid.appendChild(card);
-  }
-  return grid;
-}
-
-/* ------------------------------------------------------------------ the Ledger and the crew list */
-
-function updateLedger() {
-  const box = $("ledger-body");
-  if (!box) return;
-  box.innerHTML = "";
-  for (const g of GAMES) {
-    const s = server && server.sealed && server.sealed[g.id];
-    const left = server ? server.remaining[g.id] : null;
-    box.appendChild(html("a", { href: "#/" + g.id, class: "ledger-row" + (s ? " done" : "") }, [
-      el("svg", { viewBox: "-16 -16 32 32", width: 22, height: 22, "aria-hidden": "true" }, [bellIcon(0, 0, 1, !!s)]),
-      html("span", { class: "ln", text: `${g.numeral} · ${g.name}` }),
-      html("span", { class: "lv", text: s ? "home" : left == null ? "" : `${left} seals` })
-    ]));
-  }
-  const n = sealedCount();
-  box.appendChild(html("a", { href: "#/observatory", class: "ledger-row obs" + (n === 7 ? "" : " off") }, [html("span", { class: "ln", text: n === 7 ? "The Observatory is open" : `The Observatory opens at 7 bells (${n} so far)` })]));
-  $("ledger-count").textContent = `${n}/7`;
-  sealBoxes = sealBoxes.filter((d) => { try { d(); return true; } catch (e) { return false; } });
-}
-
-function boardSection() {
-  const sec = html("section", { class: "crew" }, [html("h2", {}, ["The sleigh crew ", html("span", { class: "aside", id: "crew-count" })])]);
-  const ol = html("ol", { class: "board-list" });
-  const empty = html("p", { class: "board-empty", text: connected ? "Nobody has flown the sleigh yet." : "The crew list opens with the seals." });
-  sec.append(ol, empty);
-  if (server && server.finished_at) {
-    const inp = html("input", { maxlength: 24, placeholder: "your name for the crew list", value: server.display_name || "" });
-    const m = html("p", { class: "msg" });
-    const f = html("form", { class: "row name-row" }, [inp, html("button", { type: "submit", class: "primary", text: "Sign" })]);
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const nm = inp.value.trim();
-      if (!/^[\p{L}\p{N} ._'-]{1,24}$/u.test(nm)) { m.textContent = "Use 1–24 letters, numbers, spaces or . _ ' -"; return; }
-      const { data, error } = await sb.rpc("nb_set_name", { p_name: nm });
-      if (error) { m.textContent = error.message || "Couldn't sign."; return; }
-      server = data; m.textContent = `Signed as “${data.display_name}”.`; loadBoard(ol, empty);
+  function draw() {
+    const { W, H, portrait } = dims();
+    const sc = buildScene("observatory", W, H, portrait);
+    ui.stage.innerHTML = "";
+    ui.stage.appendChild(sc.svg);
+    ui.planks.innerHTML = "";
+    if (!open) {
+      ui.say("pip", `The Observatory is locked. ${n} of 7 bells are back on the sleigh. Bring them all home and Mrs. Claus will open the door.`);
+      ui.say("krampus", "Come back with all seven. If you can.");
+      return;
+    }
+    tabs.forEach((t, i) => t.classList.toggle("on", (i === 0) === (which === "table")));
+    const t = server[which];
+    const items = GAMES.map((g) => { const key = Object.keys(t).find((kk) => t[kk].kind === g.id); return key && { key, g, item: t[key] }; }).filter(Boolean);
+    const cols = portrait ? 2 : 4, rows = Math.ceil(items.length / cols);
+    const cw = sc.slot.w / cols, ch = sc.slot.h / rows;
+    items.forEach(({ key, g, item }, i) => {
+      const cx = sc.slot.x + (i % cols) * cw, cy = sc.slot.y + Math.floor(i / cols) * ch;
+      sc.svg.appendChild(el("rect", { x: cx + 6, y: cy + 6, width: cw - 12, height: ch - 12, rx: 18, fill: "#fff", opacity: 0.92 }));
+      sc.svg.appendChild(el("text", { x: cx + 22, y: cy + 34, class: "frame-label", text: `${key} · ${g.name}` }));
+      const b = g.render(item.state, { giant: false, interactive: false, inScene: true });
+      if (b.tagName.toLowerCase() === "svg") placeBoard(sc.svg, { x: cx + 14, y: cy + 44, w: cw - 28, h: ch - 58 }, b, "xMidYMid meet");
+      else { const fo = el("foreignObject", { x: cx + 14, y: cy + 44, width: cw - 28, height: ch - 58 }); fo.appendChild(b); sc.svg.appendChild(fo); }
     });
-    sec.append(f, m);
+    ui.say("pip", "All seven games are on the table at once. On your turn you move in any one of them, by its own rules. Whoever can't move anywhere loses.");
+    ui.say("krampus", which === "table" ? "Your move. Name it: the numeral and the move, like <i>II b5</i>." : "A bigger table. Win this and I'll bow.");
+    const seal = html("button", { class: "wood red", type: "button" }, ["Seal your answer"]);
+    seal.addEventListener("click", () => openSeal(which, "a numeral and a move, like II b5", (s) => /^\s*(i|ii|iii|iv|v|vi|vii)\s+\S+/i.test(s), "It is your move on the table. Which move makes you sure of winning? Give the place's numeral and the move, like <i>II b5</i>."));
+    ui.planks.append(seal);
   }
-  if (connected) loadBoard(ol, empty);
-  return sec;
-}
-
-async function loadBoard(ol, empty) {
-  const { data, error } = await sb.rpc("nb_leaderboard");
-  if (error || !data) return;
-  ol.innerHTML = "";
-  for (const r of data.board) {
-    const when = new Date(r.finished_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    ol.appendChild(html("li", {}, [html("span", { class: "n", text: r.name }), r.crowned ? html("span", { class: "crown", title: "Crowned", text: "♛" }) : null, html("span", { class: "when", text: when })]));
-  }
-  empty.hidden = data.board.length > 0;
-  const c = document.getElementById("crew-count");
-  if (c) c.textContent = data.solvers ? `${data.solvers} ${data.solvers === 1 ? "solver" : "solvers"}` : "";
+  draw();
+  let t = null;
+  const onResize = () => { clearTimeout(t); t = setTimeout(draw, 120); };
+  window.addEventListener("resize", onResize);
+  cleanup = () => window.removeEventListener("resize", onResize);
 }
 
 /* ------------------------------------------------------------------ start */
 
 async function main() {
-  $("music").addEventListener("click", () => {
-    const on = music.toggle();
-    $("music").setAttribute("aria-pressed", on ? "true" : "false");
-    $("music").querySelector("span").textContent = on ? "Music on" : "Music off";
-  });
-  $("music").querySelector("span").textContent = "Music off";
-  if (music.on) { music.on = false; } // browsers need a click before sound; the toggle restores it
-  $("ledger-toggle").addEventListener("click", () => {
-    const open = $("ledger").classList.toggle("open");
-    $("ledger-toggle").setAttribute("aria-expanded", open ? "true" : "false");
-  });
   const cfg = window.NB_CONFIG || {};
   if (cfg.url && cfg.key) {
     try {
@@ -457,7 +538,7 @@ async function main() {
       if (data && data.session) { user = data.session.user; await refresh(); }
     } catch (e) { connected = false; }
   }
-  updateLedger();
   route();
 }
+route();
 main();

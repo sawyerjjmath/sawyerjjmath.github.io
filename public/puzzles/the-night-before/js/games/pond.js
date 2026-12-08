@@ -63,12 +63,15 @@ function render(state, ctx) {
   const maxN = Math.max(...state.lanes.map((s) => s.length), 4);
   const W = 60 + maxN * cw + 30, H = 20 + state.lanes.length * lh + 10;
   const svg = svgRoot(W, H, `${state.lanes.length} skating lanes`, "pond-board");
-  svg.appendChild(el("rect", { x: 30, y: 6, width: W - 42, height: H - 12, rx: 34, fill: "#ffffff" }));
-  svg.appendChild(el("rect", { x: 38, y: 12, width: W - 58, height: H - 24, rx: 28, fill: "#9fe0f2" }));
+  if (!ctx.inScene) {
+    svg.appendChild(el("rect", { x: 30, y: 6, width: W - 42, height: H - 12, rx: 34, fill: "#ffffff" }));
+    svg.appendChild(el("rect", { x: 38, y: 12, width: W - 58, height: H - 24, rx: 28, fill: "#9fe0f2" }));
+  }
   const sc = giant ? 0.6 : 0.95;
   state.lanes.forEach((s, li) => {
     const y = 20 + li * lh;
-    svg.appendChild(el("text", { x: 12, y: y + lh / 2 + 5, class: "axis big", text: LANES[li] }));
+    svg.appendChild(el("circle", { cx: 22, cy: y + lh / 2, r: 15, fill: "#fff" }));
+    svg.appendChild(el("text", { x: 22, y: y + lh / 2 + 6, class: "axis big", text: LANES[li] }));
     svg.appendChild(el("rect", { x: 46, y: y + 4, width: s.length * cw + 4, height: lh - 12, rx: 12, fill: "#d6f3fb" }));
     svg.appendChild(el("path", { d: `M ${56} ${y + 14} q ${s.length * cw * 0.3} -4 ${s.length * cw * 0.6} 2`, stroke: "#fff", "stroke-width": 3, fill: "none", "stroke-linecap": "round", opacity: 0.9 }));
     if (li < state.lanes.length - 1) svg.appendChild(el("path", { d: `M40 ${y + lh - 5} q ${s.length * cw / 4} -6 ${s.length * cw / 2} 0 q ${s.length * cw / 4} 6 ${s.length * cw / 2 + 16} 0`, stroke: "#fff", "stroke-width": 9, fill: "none", "stroke-linecap": "round" }));

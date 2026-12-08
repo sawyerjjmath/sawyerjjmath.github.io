@@ -540,3 +540,5 @@ export function scene(id) {
 }
 
 export function vignette(id) { return scene(id); }
+
+export { hangar, townTree, cottage, rooftops as houseRow, pond as pondArt, forts, belfry, observatory, gableCap, flatCap, win, wreath, lampPost, stringLights, cloud, shadow };

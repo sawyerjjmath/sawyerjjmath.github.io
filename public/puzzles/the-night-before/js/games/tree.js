@@ -111,12 +111,13 @@ function layout(state, giant) {
 
 function render(state, ctx) {
   const { pos, x0, x1, y1 } = layout(state, ctx.giant);
-  const W = x1 - x0, H = y1 + 40;
+  const pad = ctx.inScene ? 4 : 40;
+  const W = x1 - x0, H = y1 + pad;
   const svg = svgRoot(W, H, ctx.giant ? "Krampus's great town tree, " + state.edges.length + " strands of tinsel" : "A small tree with " + state.edges.length + " strands of tinsel", "tree-board");
-  const X = (x) => x - x0, Y = (y) => H - 40 - y;
+  const X = (x) => x - x0, Y = (y) => H - pad - y;
   // snowy ground with soft drifts
-  svg.appendChild(el("path", { d: `M0 ${H - 34} Q ${W * 0.25} ${H - 50} ${W / 2} ${H - 40} Q ${W * 0.75} ${H - 30} ${W} ${H - 44} L ${W} ${H} L 0 ${H} Z`, fill: "#e4f4fa" }));
-  svg.appendChild(el("path", { d: `M0 ${H - 26} Q ${W * 0.3} ${H - 44} ${W * 0.6} ${H - 36} Q ${W * 0.85} ${H - 30} ${W} ${H - 34} L ${W} ${H} L 0 ${H} Z`, fill: "#ffffff" }));
+  if (!ctx.inScene) svg.appendChild(el("path", { d: `M0 ${H - 34} Q ${W * 0.25} ${H - 50} ${W / 2} ${H - 40} Q ${W * 0.75} ${H - 30} ${W} ${H - 44} L ${W} ${H} L 0 ${H} Z`, fill: "#e4f4fa" }));
+  if (!ctx.inScene) svg.appendChild(el("path", { d: `M0 ${H - 26} Q ${W * 0.3} ${H - 44} ${W * 0.6} ${H - 36} Q ${W * 0.85} ${H - 30} ${W} ${H - 34} L ${W} ${H} L 0 ${H} Z`, fill: "#ffffff" }));
   const col = new Map(state.edges.map(([v, , c]) => [v, c]));
   const showNums = ctx.giant;
   for (const [v] of state.edges) {

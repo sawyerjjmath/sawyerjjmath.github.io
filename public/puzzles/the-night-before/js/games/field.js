@@ -47,7 +47,7 @@ function render(state, ctx) {
   const W = 40 + state.cols * cs + 20, H = 30 + state.rows * cs + 30;
   const svg = svgRoot(W, H, `A snow-fort field, ${state.rows} rows by ${state.cols} columns`, "field-board");
   const X = (c) => 34 + c * cs, Y = (r) => 16 + (state.rows - 1 - r) * cs;
-  svg.appendChild(el("rect", { x: 26, y: 8, width: state.cols * cs + 16, height: state.rows * cs + 16, rx: 18, fill: "#ffffff" }));
+  if (!ctx.inScene) svg.appendChild(el("rect", { x: 26, y: 8, width: state.cols * cs + 16, height: state.rows * cs + 16, rx: 18, fill: "#ffffff" }));
   for (let r = 0; r < state.rows; r++) for (let c = 0; c < state.cols; c++) svg.appendChild(el("rect", { x: X(c) + 3, y: Y(r) + 3, width: cs - 6, height: cs - 6, rx: 12, fill: (r + c) % 2 ? "#eaf6fb" : "#f5fbfe" }));
   let sel = null;
   const pieces = [];

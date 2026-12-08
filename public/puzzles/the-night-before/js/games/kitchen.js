@@ -28,10 +28,10 @@ function render(state, ctx) {
   const R = state.rows;
   const giant = ctx.giant;
   const cs = giant ? 18 : 46, gap = giant ? 1 : 3;
-  const ovenW = giant ? 70 : 110;
+  const ovenW = ctx.inScene ? 0 : giant ? 70 : 110;
   const W = ovenW + 20 + R[0] * (cs + gap) + 30, H = 3 * (cs + gap) + (giant ? 70 : 90);
   const svg = svgRoot(W, H, `A gingerbread slab with rows of ${R.join(", ")} pieces`, "kitchen-board");
-  // the oven: a little red stove with a glowing door
+  if (!ctx.inScene) {
   const oy = H - 40 - 3 * (cs + gap) - 30, oh = H - oy - 30;
   svg.appendChild(el("rect", { x: 6, y: oy, width: ovenW - 10, height: oh, rx: 12, fill: "#ef4b3f" }));
   svg.appendChild(el("rect", { x: ovenW - 18, y: oy, width: 14, height: oh, rx: 6, fill: "#c8342d" }));
@@ -41,6 +41,7 @@ function render(state, ctx) {
   svg.appendChild(el("rect", { x: 22, y: oy + oh * 0.3, width: ovenW - 44, height: oh * 0.48, rx: 8, fill: "#ff9b3d", class: "glow" }));
   svg.appendChild(el("path", { d: `M ${ovenW / 2 - 10} ${oy + oh * 0.74} q 4 -18 10 -26 q 4 12 10 4 q 2 12 -2 22 Z`, fill: "#ffd23f", class: "glow" }));
   svg.appendChild(el("rect", { x: 16, y: oy + oh * 0.86, width: ovenW - 32, height: 5, rx: 2.5, fill: "#ffd23f" }));
+  }
   // the baking tray
   const x0 = ovenW + 14, yBase = H - 40;
   svg.appendChild(el("rect", { x: x0 - 10, y: yBase - 3 * (cs + gap) - 10, width: R[0] * (cs + gap) + 18, height: 3 * (cs + gap) + 20, rx: 10, fill: "#b9c7d4" }));

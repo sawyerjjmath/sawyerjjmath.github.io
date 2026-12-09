@@ -81,7 +81,7 @@ function showWorld() {
     const keepScroll = app.querySelector(".map")?.scrollLeft;
     app.querySelectorAll(".map").forEach((m) => m.remove());
     const phase = timeOfDay(sealed.size);
-    const { svg, gramo } = buildSprawl({ names, sealed, bells: sealed.size, story: STORY, phase, afterStorm: blizzardSeen(), onOpen: (id) => go(id), onMusic: toggleMusic });
+    const { svg, gramo } = buildSprawl({ names, sealed, bells: sealed.size, story: STORY, phase, afterStorm: blizzardSeen(), finished: isFinished(), onOpen: (id) => go(id), onMusic: toggleMusic });
     const box = html("div", { class: "map " + phase + (p ? " tall" : "") }, [svg]);
     app.prepend(box);
     decorate(svg);
@@ -89,7 +89,6 @@ function showWorld() {
     // on a phone held upright the whole valley would be tiny, so it fills the height and can be panned sideways
     if (p) requestAnimationFrame(() => { box.scrollLeft = force && keepScroll != null ? keepScroll : (box.scrollWidth - box.clientWidth) * 0.35; });
     updateGramo(gramo);
-    if (server && server.finished_at) svg.classList.add("flown");
     const crew = svg.querySelector(".crew-board");
     if (crew) { crew.addEventListener("click", openCrew); crew.addEventListener("keydown", (e) => { if (e.key === "Enter") openCrew(); }); }
     const pipG = svg.querySelector(".pip-world");
@@ -113,6 +112,11 @@ function showWorld() {
    random moment. Something huge walks through the whiteout, and when it clears the yeti from the
    mountain has been blown down into town, where he stays for the rest of the night. */
 const BLIZZ_KEY = "night-before:blizzard";
+function isFinished() {
+  if (server && server.finished_at) return true;
+  if (new URLSearchParams(location.search).get("finished") === "1") return true;
+  try { return sessionStorage.getItem("nb-finished") === "1"; } catch (e) { return false; }
+}
 function blizzardSeen() { try { return localStorage.getItem(BLIZZ_KEY) === "1"; } catch (e) { return false; } }
 function blizzardForced() {
   if (new URLSearchParams(location.search).get("blizzard") === "now") return true;

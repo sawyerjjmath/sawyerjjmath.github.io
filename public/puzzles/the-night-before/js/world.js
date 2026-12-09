@@ -1163,7 +1163,7 @@ const SPRAWL = {
   bridge: [985, 1005, 0.55]
 };
 
-export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story, phase = "day", afterStorm = false }) {
+export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story, phase = "day", afterStorm = false, finished = false }) {
   const night = phase === "night", dusk = phase === "dusk";
   seed = 23;
   const L = SPRAWL, { W, H } = L;
@@ -1272,7 +1272,7 @@ export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story, phas
     items.push({ y, g });
   }
   const [sx0, sy0, ss] = L.sleigh;
-  items.push({ y: sy0, g: at(sx0, sy0, ss, [
+  if (!finished) items.push({ y: sy0, g: at(sx0, sy0, ss, [
     shadow(60, 30, 100, 10),
     P("M 0 0 Q 8 -58 76 -56 L 126 -56 Q 160 -56 150 -20 L 142 10 H 10 Z", C.red),
     P("M 26 -32 H 130", "none", { stroke: C.gold, "stroke-width": 6, "stroke-linecap": "round" }),
@@ -1312,7 +1312,8 @@ export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story, phas
   if (night) svg.appendChild(nightSky(W, H));
   const lights = el("g", { class: "lights", "aria-hidden": "true" });
   svg.appendChild(lights);
-  if (night) svg.appendChild(santaFlight());
+  // Santa only takes off once the whole puzzle is solved
+  if (finished) svg.appendChild(santaFlight());
   // signs on top
   for (const [id, [x, y, s]] of Object.entries(L.places)) {
     const m = PLACE_META[id];

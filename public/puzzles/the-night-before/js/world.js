@@ -687,3 +687,221 @@ export function buildMap({ names, sealed, bells, onOpen, onMusic, story, portrai
   gEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onMusic(); } });
   return { svg, places, gramo: gEl };
 }
+
+/* ------------------------------------------------------------------ a village sprawling over a mountain valley */
+
+function smallHouse(x, y, s, wall, roof, smoke = false) {
+  const w = 70, h = 52;
+  return at(x, y, s, [
+    shadow(0, 2, 50, 7),
+    el("rect", { x: -w / 2, y: -h, width: w, height: h, fill: wall }),
+    el("rect", { x: w / 2 - 10, y: -h, width: 10, height: h, fill: "#000", opacity: 0.12 }),
+    P(`M ${-w / 2 - 8} ${-h + 4} L 0 ${-h - 40} L ${w / 2 + 8} ${-h + 4} Z`, roof),
+    gableCap(-w / 2 - 8, -h + 4, 0, -h - 40, w / 2 + 8, 7),
+    el("rect", { x: 14, y: -h - 50, width: 10, height: 22, fill: C.red2 }),
+    smoke ? el("g", { class: "smoke" }, [el("circle", { cx: 19, cy: -h - 60, r: 6, fill: "#fff", opacity: 0.8 }), el("circle", { cx: 24, cy: -h - 76, r: 8, fill: "#fff", opacity: 0.5 })]) : null,
+    win(-24, -h + 14, 14, 14), win(8, -h + 14, 14, 14),
+    P("M -7 0 V -18 Q 0 -24 7 -18 V 0 Z", C.wood3)
+  ]);
+}
+
+function hill(d, top = C.snow, side = C.snow1) {
+  return el("g", {}, [P(d, top), P(d, "none", { stroke: C.snow2, "stroke-width": 3, opacity: 0.7 })]);
+}
+
+function forest(cx, cy, n, spread, s0, s1) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * spread;
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.45;
+    out.push({ y, g: fir(x, y, s0 + (s1 - s0) * ((y - (cy - spread * 0.45)) / (spread * 0.9)) * (0.8 + rand() * 0.4)) });
+  }
+  return out;
+}
+
+const SPRAWL = {
+  W: 2400, H: 1350,
+  places: {
+    observatory: [2140, 452, 0.42], belfry: [1890, 575, 0.46],
+    kitchen: [500, 860, 0.62], pond: [1075, 790, 0.5], rooftops: [1330, 955, 0.6],
+    hangar: [640, 1190, 0.8], tree: [1190, 1170, 0.8], field: [1850, 1180, 0.74]
+  },
+  signs: {
+    observatory: [2130, 498], belfry: [1890, 616], kitchen: [500, 902], pond: [1075, 855], rooftops: [1470, 1002],
+    hangar: [640, 1232], tree: [1190, 1218], field: [1850, 1236]
+  },
+  deco: [
+    ["skiHill", 150, 650, 0.42], ["workshop", 760, 640, 0.42], ["ferris", 1460, 560, 0.42],
+    ["stable", 170, 985, 0.62], ["reindeer", 60, 1000, 0.7], ["reindeer", 285, 1010, 0.66],
+    ["flight", 1960, 905, 0.5], ["post", 2210, 1030, 0.64], ["stall", 1450, 1235, 0.8], ["snowman", 1580, 1265, 0.75],
+    ["snowman", 380, 905, 0.55], ["candy", 600, 885, 0.6], ["ginger", 420, 895, 0.9], ["hut", 1205, 790, 0.45],
+    ["lamp", 960, 1225, 0.8], ["lamp", 1380, 1170, 0.75], ["lamp", 1660, 1180, 0.75], ["lamp", 820, 950, 0.6], ["lamp", 1600, 920, 0.6],
+    ["sled", 330, 690, 0.42]
+  ],
+  houses: [
+    [880, 1010, 0.6, C.yellow, C.red2, true], [1160, 1080, 0.62, C.blue, C.navy], [1300, 1100, 0.64, C.pink, C.navy, true], [1560, 1040, 0.6, C.teal, C.purple2],
+    [800, 1120, 0.68, C.orange, C.red2], [1620, 1120, 0.68, C.purple, C.red2, true],
+    [360, 820, 0.52, C.teal, C.red2, true], [640, 800, 0.5, C.pink, C.purple2], [700, 830, 0.54, C.yellow, C.navy],
+    [930, 700, 0.42, C.blue, C.red2, true], [1000, 690, 0.4, C.red, C.navy], [1260, 700, 0.42, C.yellow, C.purple2],
+    [2060, 990, 0.58, C.yellow, C.red2], [2310, 980, 0.56, C.red, C.navy, true], [2140, 1080, 0.64, C.teal, C.navy],
+    [1720, 760, 0.46, C.orange, C.navy, true], [1790, 790, 0.48, C.pink, C.red2], [1640, 980, 0.56, C.blue, C.purple2],
+    [560, 700, 0.42, C.purple, C.red2], [2000, 1100, 0.66, C.orange, C.purple2, true]
+  ],
+  forests: [[120, 760, 16, 140, 0.35, 0.5], [2320, 820, 14, 140, 0.4, 0.55], [1600, 660, 10, 110, 0.32, 0.42], [820, 560, 9, 120, 0.28, 0.36],
+    [40, 1250, 8, 120, 0.7, 0.95], [2360, 1240, 8, 110, 0.7, 0.95], [1060, 600, 8, 90, 0.28, 0.34], [2200, 640, 9, 120, 0.3, 0.4], [1720, 1000, 5, 60, 0.5, 0.6]],
+  sleigh: [290, 1245, 0.8], pip: [235, 1290, 1.0], gramo: [930, 1290, 0.78], krampus: [2010, 625, 0.42],
+  paths: [
+    "M 1190 1235 Q 900 1270 640 1240 Q 450 1220 300 1290",
+    "M 1190 1235 Q 1500 1270 1850 1245 Q 2050 1230 2200 1060",
+    "M 1190 1235 Q 1250 1080 1350 1000 Q 1250 900 1090 860 Q 900 800 760 680 Q 600 600 330 700",
+    "M 1350 1000 Q 1650 960 1950 935 Q 1980 820 1900 760 Q 1830 690 1890 620 Q 2000 560 2050 520 Q 2100 480 2140 470",
+    "M 1090 860 Q 800 900 500 900 Q 300 900 170 1000",
+    "M 760 680 Q 1100 640 1460 610"
+  ],
+  bridge: [985, 1005, 0.55]
+};
+
+export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story }) {
+  seed = 23;
+  const L = SPRAWL, { W, H } = L;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "map-svg", preserveAspectRatio: "xMidYMid meet", role: "group", "aria-label": "The North Pole village" });
+  svg.appendChild(el("defs", {}, [
+    el("linearGradient", { id: "msky", x1: 0, y1: 0, x2: 0, y2: 1 }, [el("stop", { offset: 0, "stop-color": "#2aa8dc" }), el("stop", { offset: 0.77, "stop-color": "#2aa8dc" }), el("stop", { offset: 1, "stop-color": "#c4effa" })]),
+    el("linearGradient", { id: "mnight", x1: 0, y1: 0, x2: 1, y2: 0 }, [el("stop", { offset: 0, "stop-color": "#2a3f8f", "stop-opacity": 0 }), el("stop", { offset: 1, "stop-color": "#1e2852", "stop-opacity": 0.9 })]),
+    el("linearGradient", { id: "mriver", x1: 0, y1: 0, x2: 0, y2: 1 }, [el("stop", { offset: 0, "stop-color": "#b9ebf8" }), el("stop", { offset: 1, "stop-color": "#8fdcf3" })]),
+    el("linearGradient", { id: "mshade", x1: 0, y1: 0, x2: 1, y2: 0 }, [el("stop", { offset: 0, "stop-color": "#ffffff" }), el("stop", { offset: 1, "stop-color": "#d7ecf6" })]),
+    ...L.paths.map((d, i) => el("path", { id: "mp" + i, d })),
+    el("path", { id: "wtrack", d: `M -300 1338 H ${W + 300}` })
+  ]));
+  svg.appendChild(el("rect", { x: -2000, y: -2000, width: W + 4000, height: 2600, fill: "url(#msky)" }));
+  svg.appendChild(el("rect", { x: W * 0.55, y: -2000, width: W * 0.45 + 2000, height: 2420, fill: "url(#mnight)" }));
+  for (let i = 0; i < 80; i++) { const x = W * 0.6 + rand() * W * 0.4, y = rand() * 330; svg.appendChild(el("circle", { cx: x, cy: y, r: 1 + rand() * 2, fill: "#fff", opacity: 0.25 + 0.7 * (x - W * 0.6) / (W * 0.4), class: i % 5 ? null : "twinkle" })); }
+  svg.appendChild(at(W * 0.56, 30, 0.9, [aurora(0, 0, 1000)]));
+  svg.appendChild(el("circle", { cx: 2250, cy: 110, r: 36, fill: "#fbf6dc" }), el("circle", { cx: 2266, cy: 98, r: 32, fill: "#253468", opacity: 0.9 }));
+  svg.appendChild(el("circle", { cx: 260, cy: 120, r: 110, fill: "#fff8d6", opacity: 0.3 }), el("circle", { cx: 260, cy: 120, r: 52, fill: "#fff6c4" }));
+  for (const [fx, fy, s] of [[0.27, 90, 0.8], [0.45, 170, 0.7], [0.63, 70, 0.6], [0.14, 300, 0.5], [0.8, 240, 0.5]]) svg.appendChild(cloud(W * fx, fy, s));
+  svg.appendChild(at(1020, 250, 0.55, [balloon(0, 0)]));
+
+  // far range, then a near range with one tall peak whose shoulder holds the Observatory
+  const peaks = (pts, col, capCol) => {
+    let d = `M -2000 700 L -2000 ${pts[0][1]} `;
+    pts.forEach(([x, y]) => (d += `L ${x} ${y} `));
+    svg.appendChild(P(d + `L ${W + 2000} ${pts[pts.length - 1][1]} L ${W + 2000} 700 Z`, col));
+    let caps = "";
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x, y] = pts[i], [xa, ya] = pts[i - 1], [xb, yb] = pts[i + 1];
+      if (y < ya && y < yb) {
+        const t = 0.22;
+        caps += `M ${x} ${y} L ${x + (xa - x) * t} ${y + (ya - y) * t} Q ${x + (xa - x) * t * 0.5} ${y + (ya - y) * t * 0.7} ${x} ${y + (ya - y) * t * 0.9} Q ${x + (xb - x) * t * 0.5} ${y + (yb - y) * t * 0.7} ${x + (xb - x) * t} ${y + (yb - y) * t} Z `;
+      }
+    }
+    svg.appendChild(P(caps, capCol));
+  };
+  peaks([[-40, 420], [140, 250], [330, 380], [520, 200], [760, 360], [930, 230], [1150, 380], [1340, 180], [1560, 340], [1720, 220], [1900, 330], [2130, 160], [2400, 330], [2500, 300]], "#bfe6f4", "#ffffff");
+  peaks([[-40, 560], [200, 400], [420, 520], [620, 430], [860, 560], [1060, 470], [1300, 600], [1560, 470], [1780, 520], [2000, 380], [2160, 452], [2300, 420], [2450, 520]], "#9fd6ec", "#ffffff");
+  // the Observatory's ledge on the near peak
+  svg.appendChild(P("M 2040 470 Q 2140 440 2250 462 L 2240 480 Q 2140 470 2050 488 Z", C.snow));
+
+  // rolling foothills, all different heights
+  svg.appendChild(P(`M -2000 ${H + 2000} V 620 L -40 620 Q 150 520 420 600 Q 620 660 760 620 Q 900 580 1060 640 Q 1250 700 1420 600 Q 1600 520 1760 600 Q 1890 560 2000 600 Q 2200 660 2440 600 L ${W + 2000} 600 V ${H + 2000} Z`, C.snow1));
+  svg.appendChild(hill("M -60 760 Q 120 600 360 660 Q 560 720 640 780 Q 420 820 -60 820 Z"));
+  svg.appendChild(hill("M 1680 720 Q 1780 560 1900 560 Q 2040 560 2120 700 Q 1920 740 1680 720 Z"));
+  svg.appendChild(hill("M 640 720 Q 780 600 950 660 Q 1080 690 1160 720 Q 900 760 640 720 Z", "url(#mshade)"));
+  svg.appendChild(P(`M -2000 ${H + 2000} V 840 L -40 840 Q 300 760 700 830 Q 1000 880 1300 820 Q 1600 760 1900 840 Q 2150 900 2440 820 L ${W + 2000} 820 V ${H + 2000} Z`, C.snow));
+  svg.appendChild(P(`M -2000 ${H + 2000} V 1080 L -40 1080 Q 400 1020 800 1070 Q 1200 1120 1600 1060 Q 2000 1000 2440 1060 L ${W + 2000} 1060 V ${H + 2000} Z`, "#fbfeff"));
+  // the frozen river, from the mountains to the bottom of the map
+  svg.appendChild(P("M 1296 600 Q 1250 650 1180 690 Q 1100 740 1120 800 Q 1140 860 1040 920 Q 960 970 1000 1060 Q 1040 1160 960 1260 Q 920 1310 940 1400 L 940 3400 L 1080 3400 L 1080 1400 Q 1060 1310 1100 1260 Q 1180 1160 1120 1060 Q 1090 980 1160 930 Q 1250 870 1220 800 Q 1200 750 1260 700 Q 1310 650 1316 600 Z", "url(#mriver)"));
+  svg.appendChild(P("M 1240 700 Q 1180 760 1180 820 M 1090 960 Q 1060 1020 1080 1100 M 1040 1230 Q 1000 1290 1010 1360", "none", { stroke: "#fff", "stroke-width": 4, opacity: 0.8, "stroke-linecap": "round" }));
+  // paths, wide and soft
+  L.paths.forEach((d, i) => {
+    svg.appendChild(el("use", { href: "#mp" + i, stroke: C.snow2, "stroke-width": 30, fill: "none", "stroke-linecap": "round" }));
+  });
+  L.paths.forEach((d, i) => {
+    svg.appendChild(el("use", { href: "#mp" + i, stroke: "#eef8fc", "stroke-width": 21, fill: "none", "stroke-linecap": "round" }));
+    svg.appendChild(el("use", { href: "#mp" + i, stroke: C.snow2, "stroke-width": 3.5, fill: "none", "stroke-dasharray": "3 15" }));
+  });
+
+  // everything that stands up, drawn back to front
+  const items = [];
+  for (const f of L.forests) items.push(...forest(...f));
+  for (const [x, y, s, wall, roof, smoke] of L.houses) items.push({ y, g: smallHouse(x, y, s, wall, roof, smoke) });
+  for (const [kind, x, y, s] of L.deco) items.push({ y, g: at(x, y, s, [decoBuild(kind, story)]) });
+  // a few mushroom cottages tucked here and there
+  const mush = (x, y, s, cap) => at(x, y, s, [shadow(0, 0, 40, 6), el("rect", { x: -26, y: -40, width: 52, height: 40, rx: 8, fill: "#f1e3c8" }), P("M -40 -34 Q -40 -96 0 -98 Q 40 -96 40 -34 Q 0 -26 -40 -34 Z", cap), el("circle", { cx: -14, cy: -66, r: 5, fill: "#fff" }), el("circle", { cx: 12, cy: -78, r: 5, fill: "#fff" }), el("circle", { cx: 20, cy: -52, r: 5, fill: "#fff" }), P("M 4 0 V -22 Q 10 -28 16 -22 V 0 Z", C.wood3)]);
+  [[1560, 640, 0.42, C.red], [1610, 655, 0.44, C.purple], [1365, 660, 0.4, C.teal], [2250, 1150, 0.7, C.orange], [760, 1060, 0.6, C.pink]].forEach(([x, y, s, c]) => items.push({ y, g: mush(x, y, s, c) }));
+  items.push({ y: L.bridge[1], g: at(L.bridge[0], L.bridge[1], L.bridge[2], [bridge(0, 0)]) });
+  const places = {};
+  for (const [id, [x, y, s]] of Object.entries(L.places)) {
+    const g = el("g", { class: "place", "data-id": id, tabindex: 0, role: "link", "aria-label": names[id] }, [el("g", { class: "lift" }, [at(x, y, s, [PLACE_DRAW[id](0, 0)])])]);
+    places[id] = g;
+    items.push({ y, g });
+  }
+  const [sx0, sy0, ss] = L.sleigh;
+  items.push({ y: sy0, g: at(sx0, sy0, ss, [
+    shadow(60, 30, 100, 10),
+    P("M 0 0 Q 8 -58 76 -56 L 126 -56 Q 160 -56 150 -20 L 142 10 H 10 Z", C.red),
+    P("M 26 -32 H 130", "none", { stroke: C.gold, "stroke-width": 6, "stroke-linecap": "round" }),
+    P("M -10 26 H 150 Q 176 26 170 -6", "none", { stroke: C.gold2, "stroke-width": 7, "stroke-linecap": "round" }),
+    P("M 40 10 V 26 M 116 10 V 26", "none", { stroke: C.gold2, "stroke-width": 6 }),
+    P("M 60 -56 Q 46 -92 80 -98 Q 110 -92 98 -56 Z", C.purple),
+    el("rect", { x: 4, y: -82, width: 160, height: 5, rx: 2.5, fill: C.wood3 }),
+    ...Array.from({ length: 7 }, (_, i) => bellIcon(14 + i * 23, -66, 0.85, i < bells)),
+    el("rect", { x: 10, y: 40, width: 140, height: 30, rx: 15, fill: "#fff", stroke: C.snow2, "stroke-width": 2 }),
+    el("text", { x: 80, y: 61, class: "gramo-text", text: `${bells} of 7 bells home` })
+  ], { class: "sleigh" + (bells === 7 ? " ready" : "") }) });
+  items.push({ y: L.gramo[1], g: at(L.gramo[0], L.gramo[1], L.gramo[2], [gramophone(0, 0)]) });
+  items.push({ y: L.pip[1], g: at(L.pip[0], L.pip[1], L.pip[2], [elf(0, 0, 1.3, C.red)], { class: "pip-world" }) });
+  items.push({ y: 560, g: at(L.krampus[0], L.krampus[1], L.krampus[2], [el("g", { class: "krampus-peek" }, [krampus(1)])]) });
+  items.sort((a, b) => a.y - b.y).forEach(({ g }) => svg.appendChild(g));
+
+  // elves wandering the paths
+  [[0, 0, C.red, 40], [1, -10, C.firB, 50], [2, -5, C.purple, 46], [3, -20, C.blue, 60], [4, -8, C.red, 36], [2, -30, C.firB, 46]].forEach(([pi, begin, hat, dur]) => {
+    const w = el("g", { class: "walker" }, [el("g", { transform: "translate(0 5) scale(0.42)" }, [elf(0, 0, 1, hat)])]);
+    w.appendChild(el("animateMotion", { dur: dur + "s", repeatCount: "indefinite", begin: begin + "s", keyPoints: "0;1;0", keyTimes: "0;0.5;1", calcMode: "linear" }, [el("mpath", { href: "#mp" + pi })]));
+    svg.appendChild(w);
+  });
+  // the toy train along the bottom
+  svg.appendChild(el("rect", { x: -2000, y: 1334, width: W + 4000, height: 6, fill: C.wood2, opacity: 0.5 }));
+  const train = el("g", { class: "train" }, [el("g", { transform: "scale(0.7)" }, [
+    el("rect", { x: -60, y: -40, width: 70, height: 40, rx: 6, fill: C.red }), el("rect", { x: -30, y: -70, width: 40, height: 34, rx: 4, fill: C.red2 }),
+    el("rect", { x: -22, y: -62, width: 22, height: 16, rx: 2, fill: C.winOn }), el("rect", { x: -70, y: -60, width: 18, height: 22, fill: C.ink }),
+    el("circle", { cx: -40, cy: 2, r: 10, fill: C.ink }), el("circle", { cx: -6, cy: 2, r: 10, fill: C.ink }),
+    el("rect", { x: -150, y: -30, width: 80, height: 30, rx: 5, fill: C.firB }), giftBox(-128, -30, 22, 20, C.yellow, C.red), giftBox(-96, -30, 20, 26, C.purple, C.snow),
+    el("circle", { cx: -136, cy: 2, r: 8, fill: C.ink }), el("circle", { cx: -84, cy: 2, r: 8, fill: C.ink })
+  ])]);
+  train.appendChild(el("animateMotion", { dur: "40s", repeatCount: "indefinite" }, [el("mpath", { href: "#wtrack" })]));
+  svg.appendChild(train);
+
+  // signs on top
+  for (const [id, [x, y, s]] of Object.entries(L.places)) {
+    const m = PLACE_META[id];
+    const [sx, sy] = L.signs[id];
+    const label = names[id];
+    const k = 0.95, fs = 26 * k, ph = 50 * k, w = (label.length * 13.5 + 86) * k;
+    const done = sealed.has(id);
+    const sign = el("g", { class: "sign place-sign", "data-id": id }, [
+      el("rect", { x: sx - w / 2, y: sy - ph / 2 + 5, width: w, height: ph, rx: ph / 2, fill: "#000", opacity: 0.14 }),
+      el("rect", { x: sx - w / 2, y: sy - ph / 2, width: w, height: ph, rx: ph / 2, fill: "#fff", class: "sign-pill" }),
+      el("circle", { cx: sx - w / 2 + ph / 2, cy: sy, r: ph * 0.38, fill: m.col }),
+      el("text", { x: sx - w / 2 + ph / 2, y: sy + 6 * k, class: "sign-num", style: `font-size:${17 * k}px`, text: m.num }),
+      el("text", { x: sx - w / 2 + ph + 4 * k, y: sy + 8 * k, class: "sign-text", style: `font-size:${fs}px`, text: label })
+    ]);
+    if (id !== "observatory") sign.appendChild(bellIcon(sx + w / 2 + 20 * k, sy - 2 * k, 1.5 * k, done));
+    else sign.appendChild(at(sx + w / 2 + 8 * k, sy - 12 * k, k, [el("rect", { x: 0, y: 0, width: 26, height: 22, rx: 5, fill: bells === 7 ? C.gold2 : C.navy }), el("path", { d: bells === 7 ? "M 6 0 v -6 a 7 7 0 0 1 14 0" : "M 6 0 v -6 a 7 7 0 0 1 14 0 v 6", stroke: bells === 7 ? C.gold2 : C.navy, "stroke-width": 3.5, fill: "none" })]));
+    sign.addEventListener("click", () => onOpen(id));
+    sign.addEventListener("mouseenter", () => places[id].classList.add("hover"));
+    sign.addEventListener("mouseleave", () => places[id].classList.remove("hover"));
+    svg.appendChild(sign);
+    const g = places[id];
+    if (done || (id === "observatory" && bells === 7)) g.classList.add("lit");
+    g.addEventListener("click", () => onOpen(id));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(id); } });
+  }
+  const snowG = el("g", { class: "snowfall", "aria-hidden": "true" });
+  for (let i = 0; i < 160; i++) snowG.appendChild(el("circle", { cx: rand() * W, cy: rand() * H, r: rand() * 3 + 1, fill: "#fff", opacity: 0.9, style: `animation-delay:${(-rand() * 16).toFixed(2)}s;animation-duration:${(10 + rand() * 10).toFixed(2)}s` }));
+  svg.appendChild(snowG);
+  const gEl = svg.querySelector(".gramophone");
+  gEl.addEventListener("click", onMusic);
+  gEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onMusic(); } });
+  return { svg, places, gramo: gEl };
+}

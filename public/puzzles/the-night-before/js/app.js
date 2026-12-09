@@ -1,6 +1,6 @@
 import { html, el } from "./svg.js";
 import { pip, krampus, bellIcon } from "./art.js";
-import { buildMap } from "./world.js";
+import { buildSprawl } from "./world.js";
 import { buildScene } from "./scenes.js";
 import { Krampus } from "./krampus.js";
 import { Music } from "./music.js";
@@ -72,8 +72,11 @@ function showWorld() {
     if (p === portrait) return;
     portrait = p;
     app.innerHTML = "";
-    const { svg, gramo } = buildMap({ names, sealed, bells: sealed.size, story: STORY, portrait: p, onOpen: (id) => go(id), onMusic: toggleMusic });
-    app.appendChild(html("div", { class: "map" }, [svg]));
+    const { svg, gramo } = buildSprawl({ names, sealed, bells: sealed.size, story: STORY, onOpen: (id) => go(id), onMusic: toggleMusic });
+    const box = html("div", { class: "map" + (p ? " tall" : "") }, [svg]);
+    app.appendChild(box);
+    // on a phone held upright the whole valley would be tiny, so it fills the height and can be panned sideways
+    if (p) { svg.setAttribute("preserveAspectRatio", "xMidYMid meet"); requestAnimationFrame(() => { box.scrollLeft = (box.scrollWidth - box.clientWidth) * 0.35; }); }
     updateGramo(gramo);
     if (server && server.finished_at) svg.classList.add("flown");
     const crew = svg.querySelector(".crew-board");

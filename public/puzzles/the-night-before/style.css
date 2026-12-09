@@ -17,7 +17,11 @@ body { color: var(--ink); font-family: var(--body); font-size: 17px; line-height
 /* ------------------------------------------------------------------ the village */
 body[data-view=world] { background: #fff; }
 .map { position: absolute; inset: 0; }
-.map-svg { display: block; width: 100%; height: 100%; }
+.map.tall { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.map.tall::-webkit-scrollbar { display: none; }
+.map.tall .map-svg { width: auto; height: 100%; aspect-ratio: 2400 / 1350; min-width: 230vw; }
+.map-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.map { overflow: hidden; background: #fbfeff; }
 .krampus-peek { animation: peek 7s ease-in-out infinite; }
 @keyframes peek { 0%, 60%, 100% { transform: translateY(40px); } 72%, 88% { transform: translateY(0); } }
 .balloon-wrap .balloon { animation: none; }

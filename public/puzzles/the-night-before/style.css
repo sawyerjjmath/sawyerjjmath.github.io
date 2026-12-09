@@ -146,7 +146,7 @@ body[data-view=world] { background: #fff; }
 @keyframes pop { from { transform: scale(0.85); opacity: 0.4; } }
 .bubble ul { margin: 4px 0; padding-left: 1.2em; }
 
-.planks { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; max-width: min(760px, 56vw); }
+.planks { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; max-width: min(1100px, 94vw); }
 .wood-panel { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: linear-gradient(180deg, #fff3d6, #f2d9a8); padding: 10px 14px; border-radius: 14px; box-shadow: 0 5px 0 #c9a46b; font-family: var(--round); font-size: 15px; color: var(--wood3); }
 .wood-panel button { font-family: var(--round); font-weight: 600; border: 0; border-radius: 10px; padding: 6px 12px; background: var(--wood); color: #fff8e6; cursor: pointer; box-shadow: 0 3px 0 var(--wood3); }
 .wood-panel .hint { font-size: 0.86em; opacity: 0.8; }
@@ -316,3 +316,18 @@ body[data-view=belfry] .axis.big, body[data-view=hangar] .axis.big { fill: #fff;
 .town-yeti.waving .ty-arm { animation: tywave 1.4s ease-in-out; }
 @keyframes tywave { 25%, 75% { transform: rotate(40deg) translate(-6px, -30px); } 50% { transform: rotate(60deg) translate(-6px, -40px); } }
 @media (prefers-reduced-motion: reduce) { .map.storm .map-svg, .map.storm .lights { animation: none !important; } }
+
+/* the talk sits in a fixed strip above the buttons, so the board can be fitted between it and the title */
+.scene .talk { display: flex; gap: 12px; position: absolute; left: 8px; right: 8px; bottom: 76px; height: 104px; z-index: 4; align-items: flex-end; pointer-events: none; }
+.scene .char { position: static; flex: 1 1 0; min-width: 0; max-width: none; height: 100%; align-items: flex-end; }
+.scene .char.by-krampus { justify-content: flex-end; }
+.scene .char-svg { width: 62px; height: 92px; }
+.scene .char.by-krampus .char-svg { width: 64px; height: 104px; }
+.scene .bubble { flex: 0 1 auto; min-width: 0; margin: 0 0 10px; max-height: calc(100% - 10px); overflow: auto; font-size: 15px; line-height: 1.35; padding: 10px 14px; width: auto; pointer-events: auto; }
+@media (max-width: 760px) {
+  .scene .talk { flex-direction: column; align-items: stretch; gap: 4px; bottom: 100px; height: 132px; }
+  .scene .char { height: 64px; flex: none; }
+  .scene .char-svg { width: 36px; height: 54px; }
+  .scene .char.by-krampus .char-svg { width: 38px; height: 62px; }
+  .scene .bubble { margin: 0; max-height: 64px; font-size: 13px; padding: 6px 10px; }
+}

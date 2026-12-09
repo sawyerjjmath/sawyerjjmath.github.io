@@ -295,6 +295,18 @@ function placeBoard(sceneSvg, slot, board, fit) {
   sceneSvg.appendChild(board);
 }
 
+/* keep the board clear of the title plank and signs at the top and of the talk and buttons at the bottom */
+function safeSlot(slot, W) {
+  const vw = window.innerWidth, vh = window.innerHeight, u = W / vw;
+  let top = 0;
+  document.querySelectorAll(".scene .title-plank, .scene .signs, .scene .back").forEach((e) => { const r = e.getBoundingClientRect(); if (r.height) top = Math.max(top, r.bottom); });
+  const talk = document.querySelector(".scene .talk");
+  const bottom = talk ? talk.getBoundingClientRect().top : vh;
+  const y0 = Math.max(slot.y, (top + 8) * u), y1 = Math.min(slot.y + slot.h, (bottom - 8) * u);
+  if (y1 - y0 < slot.h * 0.3) return slot;
+  return { x: slot.x, y: y0, w: slot.w, h: y1 - y0 };
+}
+
 function dims() {
   const vw = window.innerWidth, vh = window.innerHeight;
   const portrait = vh > vw * 1.05;
@@ -322,6 +334,7 @@ function showScene(game) {
   function draw() {
     const { W, H, portrait } = dims();
     const scene = buildScene(game.id, W, H, portrait);
+    scene.slot = safeSlot(scene.slot, W);
     ui.stage.innerHTML = "";
     ui.stage.appendChild(scene.svg);
     let board;
@@ -628,6 +641,7 @@ function showObservatory() {
   function draw() {
     const { W, H, portrait } = dims();
     const sc = buildScene("observatory", W, H, portrait);
+    sc.slot = safeSlot(sc.slot, W);
     ui.stage.innerHTML = "";
     ui.stage.appendChild(sc.svg);
     ui.planks.innerHTML = "";

@@ -281,3 +281,14 @@ body[data-view=belfry] .axis.big, body[data-view=hangar] .axis.big { fill: #fff;
 .santa .nose { animation: blink 0.9s infinite; }
 .carol-note { font-size: 22px; }
 @media (prefers-reduced-motion: reduce) { .shooting, .core.tw, .santa .nose { animation: none !important; } }
+
+/* the yeti: hidden behind the ridge, up for a look every forty seconds or so */
+.yeti { animation: yeti 42s ease-in-out infinite; animation-delay: -26s; }
+@keyframes yeti { 0%, 66%, 100% { transform: translateY(280px); } 72%, 90% { transform: translateY(-46px); } 80% { transform: translateY(-52px) rotate(-2deg); } 84% { transform: translateY(-46px) rotate(2deg); } }
+.yeti-wave { animation: yetiwave 42s ease-in-out infinite; animation-delay: -26s; transform-origin: 0 40px; }
+@keyframes yetiwave { 0%, 76%, 88%, 100% { transform: rotate(0); } 78%, 82%, 86% { transform: translateY(-40px) rotate(-18deg); } 80%, 84% { transform: translateY(-40px) rotate(14deg); } }
+.yeti-eyes { animation: yblink 4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes yblink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+.globe-flake { animation: globe 4s linear infinite; }
+@keyframes globe { from { transform: translateY(0); opacity: 1; } to { transform: translateY(50px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .yeti, .yeti-wave, .globe-flake { animation: none !important; } .yeti { transform: translateY(280px); } }

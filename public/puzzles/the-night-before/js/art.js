@@ -95,7 +95,9 @@ function lampPost(x, y) {
     el("rect", { x: -9, y: -92, width: 18, height: 16, rx: 4, fill: C.navy }),
     el("rect", { x: -6, y: -89, width: 12, height: 10, rx: 2, class: "win", fill: C.winOff }),
     el("path", { d: "M-11 -92 L 0 -102 L 11 -92 Z", fill: C.navy }),
-    el("path", { d: "M-4 -60 q 4 4 8 0 q -1 8 -4 10 q -3 -2 -4 -10 Z", fill: C.red })
+    el("path", { d: "M-4 -60 q 4 4 8 0 q -1 8 -4 10 q -3 -2 -4 -10 Z", fill: C.red }),
+    el("path", { d: "M -3 -50 l 6 -6 M -3 -38 l 6 -6 M -3 -26 l 6 -6 M -3 -14 l 6 -6", stroke: C.red, "stroke-width": 3 }),
+    el("circle", { cx: 0, cy: -68, r: 7, fill: "none", stroke: C.firA, "stroke-width": 4 }), el("circle", { cx: 0, cy: -61, r: 2.4, fill: C.red })
   ]);
 }
 

@@ -559,6 +559,13 @@ function decoBuild(kind, story) {
     case "skaters": return el("g", {}, [el("g", { class: "skate-a" }, [penguin(0, 0, 1)]), el("g", { class: "skate-b" }, [penguin(70, 14, 0.8)])]);
     case "bunting": return bunting();
     case "cane": return candyCane(0, 0, 60);
+    case "lightDeer": return lightDeer();
+    case "globe": return snowGlobe();
+    case "ice": return iceSculpture();
+    case "mailbox": return santaMailbox();
+    case "arch": return caneArch();
+    case "baubles": return marketStall("ornaments");
+    case "gingerStall": return marketStall("ginger");
   }
   return el("g");
 }
@@ -734,7 +741,7 @@ export function lightUp(svg, phase) {
     }
     return mirrors[id][which === halos ? 0 : 1];
   };
-  const skip = ".ferris, .walker, .train, .krampus-peek, .smoke, .sleigh, .cab";
+  const skip = ".ferris, .walker, .train, .krampus-peek, .smoke, .sleigh, .cab, .yeti";
   const grads = {};
   const gradFor = (col) => {
     if (grads[col]) return grads[col];
@@ -768,6 +775,132 @@ export function lightUp(svg, phase) {
     rim.forEach((r, i) => { const col = r.getAttribute("fill"); ring.append(el("circle", { cx: r.getAttribute("cx"), cy: r.getAttribute("cy"), r: 20, fill: gradFor(col) }), el("circle", { cx: r.getAttribute("cx"), cy: r.getAttribute("cy"), r: 5.5, fill: col, class: i % 2 ? "core tw" : "core" })); });
     cores.appendChild(el("g", { transform: `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})` }, [ring]));
   });
+}
+
+/* a faint ski resort on the far peak above the workshop */
+function skiResort() {
+  const g = el("g", { class: "resort", opacity: 0.55 });
+  const runs = ["M 516 214 Q 470 262 498 312 Q 526 356 470 402", "M 528 214 Q 600 274 566 326 Q 538 366 604 408", "M 506 222 Q 420 280 410 330 Q 400 370 380 392"];
+  g.appendChild(el("defs", {}, runs.map((d, i) => el("path", { id: "run" + i, d }))));
+  // trees speckling the slope, kept off the runs
+  for (let i = 0; i < 70; i++) {
+    const x = 360 + rand() * 330, y = 250 + rand() * 160;
+    const edge = Math.abs(x - 520) * 0.95 + 200;
+    if (y < edge + 10) continue;
+    if (Math.abs(x - (498 - (y - 312) * 0.3)) < 18 || Math.abs(x - 566) < 16 || Math.abs(x - 410) < 16) continue;
+    g.appendChild(P(`M ${x} ${y - 9} L ${x - 4} ${y} L ${x + 4} ${y} Z`, "#6fa9c2"));
+  }
+  runs.forEach((d) => { g.appendChild(P(d, "none", { stroke: "#ffffff", "stroke-width": 11, "stroke-linecap": "round" })); g.appendChild(P(d, "none", { stroke: "#cfe7f2", "stroke-width": 2, "stroke-dasharray": "2 8" })); });
+  // run lights, for the night skiing
+  runs.forEach((d, i) => {
+    const pts = { 0: [[505, 240], [482, 275], [500, 312], [515, 350], [488, 385]], 1: [[548, 240], [574, 280], [565, 320], [553, 355], [585, 392]], 2: [[470, 245], [432, 285], [410, 330], [398, 366]] }[i];
+    pts.forEach(([x, y]) => g.appendChild(el("circle", { cx: x + 9, cy: y, r: 1.8, fill: "#fff3b0", class: "bulb" })));
+  });
+  // chairlift
+  g.appendChild(el("path", { id: "lift", d: "M 590 404 L 532 222", stroke: "#5b6f8f", "stroke-width": 1.4, fill: "none" }));
+  g.appendChild(P("M 594 404 L 536 222", "none", { stroke: "#5b6f8f", "stroke-width": 1 }));
+  [[578, 368], [562, 318], [547, 270]].forEach(([x, y]) => g.appendChild(P(`M ${x} ${y} v 14`, "none", { stroke: "#5b6f8f", "stroke-width": 2 })));
+  for (let i = 0; i < 5; i++) {
+    const c = el("g", {}, [P("M 0 0 v 5 h -4 v 3 h 8", "none", { stroke: "#46587a", "stroke-width": 1.4 })]);
+    c.appendChild(el("animateMotion", { dur: "20s", begin: `${-i * 4}s`, repeatCount: "indefinite" }, [el("mpath", { href: "#lift" })]));
+    g.appendChild(c);
+  }
+  // top station and the lodge at the bottom
+  g.appendChild(el("rect", { x: 524, y: 212, width: 16, height: 12, fill: "#a85c5c" }), P("M 522 212 L 532 204 L 542 212 Z", "#fff"));
+  g.appendChild(el("g", { transform: "translate(600 412)" }, [
+    el("rect", { x: -26, y: -16, width: 52, height: 16, fill: "#b5764f" }), P("M -32 -14 L 0 -40 L 32 -14 Z", "#7d4a3a"), P("M -32 -14 L 0 -40 L 32 -14", "none", { stroke: "#fff", "stroke-width": 3 }),
+    el("rect", { x: -20, y: -12, width: 8, height: 7, class: "win", fill: C.winOff }), el("rect", { x: -4, y: -12, width: 8, height: 7, class: "win", fill: C.winOff }), el("rect", { x: 12, y: -12, width: 8, height: 7, class: "win", fill: C.winOff }),
+    el("rect", { x: -3, y: -32, width: 6, height: 6, rx: 3, class: "win", fill: C.winOff })]));
+  g.appendChild(el("text", { x: 600, y: 365, class: "world-label", style: "font-size:9px;fill:#4a6b8a", text: "" }));
+  // skiers
+  [[0, 0, C.red], [1, -3, C.blue], [2, -6, C.purple], [0, -8, C.firB], [1, -10, C.yellow]].forEach(([r, begin, col]) => {
+    const s = el("g", {}, [el("circle", { cx: 0, cy: -4, r: 2.4, fill: col }), P("M -3 0 h 6", "none", { stroke: "#334", "stroke-width": 1 })]);
+    s.appendChild(el("animateMotion", { dur: "12s", begin: begin + "s", repeatCount: "indefinite" }, [el("mpath", { href: "#run" + r })]));
+    g.appendChild(s);
+  });
+  return g;
+}
+
+/* a huge yeti who now and then peeks over the ridge behind the village */
+function yeti() {
+  const fur = "#f4fbff", fur2 = "#d5e8f3", face = "#9fc3dc";
+  let shag = "M -120 140 ";
+  for (let i = 0; i <= 16; i++) { const a = Math.PI + (i / 16) * Math.PI, r = 120 + (i % 2 ? 14 : 0); shag += `L ${Math.cos(a) * r * 1.05} ${40 + Math.sin(a) * r} `; }
+  shag += "L 150 130 Q 170 170 176 240 L -176 240 Q -170 170 -150 130 Z";
+  const paw = (x, y, flip) => el("g", { transform: `translate(${x} ${y}) scale(${flip} 1)` }, [
+    P("M -40 40 Q -46 -6 -10 -14 Q 26 -18 30 6 L 36 40 Z", fur), P("M -40 40 Q -46 -6 -10 -14", "none", { stroke: fur2, "stroke-width": 4 }),
+    P("M -16 -12 l 4 -9 M -2 -14 l 3 -10 M 12 -12 l 4 -9", "none", { stroke: "#5f7f99", "stroke-width": 4, "stroke-linecap": "round" })]);
+  const body = el("g", { class: "yeti-body" }, [
+    P(shag, fur), P("M -110 70 Q -60 0 0 -6 Q 60 0 110 70", "none", { stroke: fur2, "stroke-width": 6, opacity: 0.8 }),
+    P("M -26 -78 Q -40 -118 -14 -126 Q -18 -100 -6 -82 Z", "#e7d9b8"), P("M 26 -78 Q 40 -118 14 -126 Q 18 -100 6 -82 Z", "#e7d9b8"),
+    P("M -78 20 Q -80 -50 0 -52 Q 80 -50 78 20 Q 70 80 0 84 Q -70 80 -78 20 Z", face),
+    P("M -60 -40 Q -36 -54 -12 -40 M 12 -40 Q 36 -54 60 -40", "none", { stroke: fur, "stroke-width": 10, "stroke-linecap": "round" }),
+    el("g", { class: "yeti-eyes" }, [el("ellipse", { cx: -34, cy: -12, rx: 11, ry: 14, fill: "#1d2a44" }), el("ellipse", { cx: 34, cy: -12, rx: 11, ry: 14, fill: "#1d2a44" }),
+      el("circle", { cx: -30, cy: -17, r: 4, fill: "#fff" }), el("circle", { cx: 38, cy: -17, r: 4, fill: "#fff" })]),
+    el("ellipse", { cx: 0, cy: 14, rx: 12, ry: 8, fill: "#5f7f99" }),
+    P("M -34 36 Q 0 62 34 36 Q 0 48 -34 36 Z", "#3b4d6e"), P("M -20 41 l 5 9 5 -7 Z M 20 41 l -5 9 -5 -7 Z", "#fff"),
+    el("circle", { cx: -56, cy: 28, r: 9, fill: "#ffb4c0", opacity: 0.6 }), el("circle", { cx: 56, cy: 28, r: 9, fill: "#ffb4c0", opacity: 0.6 })
+  ]);
+  const wave = el("g", { class: "yeti-wave" }, [paw(0, 0, -1)]);
+  return el("g", { transform: "translate(1560 440) scale(1.3)", "aria-hidden": "true" }, [el("g", { class: "yeti" }, [
+    body, el("g", { transform: "translate(-104 62)" }, [paw(0, 0, 1)]), el("g", { transform: "translate(100 54)" }, [wave])])]);
+}
+
+/* a reindeer drawn in little white lights, like the ones on front lawns */
+function lightDeer() {
+  const g = el("g", {});
+  const outline = [[-30, 0], [-28, -28], [-30, -42], [-10, -46], [14, -46], [24, -60], [30, -78], [40, -74], [34, -56], [26, -44], [22, -26], [24, 0]];
+  g.appendChild(P("M " + outline.map((p) => p.join(" ")).join(" L "), "none", { stroke: "#c8d2e0", "stroke-width": 1.5 }));
+  g.appendChild(P("M 30 -78 l -8 -18 m 4 8 l -10 -2 M 34 -78 l 6 -16 m -3 7 l 8 -4", "none", { stroke: "#c8d2e0", "stroke-width": 1.5 }));
+  outline.forEach(([x, y]) => g.appendChild(el("circle", { cx: x, cy: y, r: 2.6, fill: "#fffbe2", class: "bulb" })));
+  [[22, -96], [16, -86], [40, -94], [45, -90]].forEach(([x, y]) => g.appendChild(el("circle", { cx: x, cy: y, r: 2.4, fill: "#fffbe2", class: "bulb" })));
+  return g;
+}
+
+function snowGlobe() {
+  return el("g", {}, [shadow(0, 2, 60, 8),
+    el("circle", { cx: 0, cy: -70, r: 56, fill: "#dff4ff", opacity: 0.55 }),
+    P("M -50 -46 Q 0 -30 50 -46 L 46 -30 Q 0 -20 -46 -30 Z", "#fff"),
+    fir(-20, -38, 0.42), fir(22, -36, 0.32),
+    el("rect", { x: -6, y: -54, width: 14, height: 12, fill: C.red }), P("M -9 -54 L 1 -62 L 11 -54 Z", "#fff"),
+    ...Array.from({ length: 14 }, (_, i) => el("circle", { cx: -38 + ((i * 37) % 76), cy: -110 + ((i * 23) % 60), r: 2, fill: "#fff", class: "globe-flake", style: `animation-delay:${(-i * 0.4).toFixed(1)}s` })),
+    el("circle", { cx: 0, cy: -70, r: 56, fill: "none", stroke: "#fff", "stroke-width": 3, opacity: 0.9 }),
+    P("M -30 -110 Q -44 -96 -46 -78", "none", { stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round", opacity: 0.8 }),
+    P("M -46 -22 L 46 -22 L 56 0 L -56 0 Z", "#8c4f26"), el("rect", { x: -56, y: -6, width: 112, height: 6, fill: C.gold2 })]);
+}
+
+function iceSculpture() {
+  return el("g", { opacity: 0.85 }, [shadow(0, 2, 50, 7),
+    el("rect", { x: -34, y: -18, width: 68, height: 18, rx: 3, fill: "#bfe6f6" }),
+    P("M -26 -18 Q -30 -60 -6 -66 Q 16 -70 18 -50 Q 34 -54 30 -34 Q 26 -18 10 -18 Z", "#d8f3ff"),
+    P("M -6 -66 Q -14 -92 2 -110 Q 8 -96 4 -86 Q 18 -96 12 -76", "#d8f3ff", { stroke: "#a9d9ee", "stroke-width": 2 }),
+    P("M -20 -40 Q -4 -54 12 -36", "none", { stroke: "#ffffff", "stroke-width": 4, "stroke-linecap": "round" }),
+    P("M -26 -18 Q -30 -60 -6 -66 Q 16 -70 18 -50 Q 34 -54 30 -34 Q 26 -18 10 -18", "none", { stroke: "#a9d9ee", "stroke-width": 2 })]);
+}
+
+function santaMailbox() {
+  return el("g", {}, [shadow(0, 2, 30, 6), el("rect", { x: -4, y: -50, width: 8, height: 50, fill: C.navy }),
+    P("M -22 -50 V -76 Q -22 -92 0 -92 Q 22 -92 22 -76 V -50 Z", C.red), el("rect", { x: -12, y: -80, width: 24, height: 4, rx: 2, fill: C.ink }),
+    P("M -22 -76 Q -22 -92 0 -92 Q 22 -92 22 -76", "none", { stroke: "#fff", "stroke-width": 5 }),
+    el("text", { x: 0, y: -58, class: "world-label small", style: "font-size:7px", text: "TO SANTA" }),
+    el("rect", { x: 14, y: -100, width: 18, height: 12, fill: "#fff", transform: "rotate(18 23 -94)" }), P("M 14 -100 l 9 7 9 -3", "none", { stroke: C.red, "stroke-width": 1.4, transform: "rotate(18 23 -94)" })]);
+}
+
+function caneArch() {
+  const kids = [candyCane(-80, 0, 130), el("g", { transform: "scale(-1 1)" }, [candyCane(-80, 0, 130)])];
+  kids.push(P("M -70 -150 Q 0 -196 70 -150", "none", { stroke: C.firA, "stroke-width": 14, "stroke-linecap": "round" }));
+  kids.push(P("M -70 -150 Q 0 -196 70 -150", "none", { stroke: C.firB, "stroke-width": 6, "stroke-dasharray": "4 6" }));
+  for (let i = 0; i <= 8; i++) { const t = i / 8, u = 1 - t; kids.push(el("circle", { cx: -70 * u * u + 70 * t * t, cy: -150 * u * u - 2 * 196 * u * t / 1 * 0.5 * 2 + (-150) * t * t + 0, r: 4, fill: [C.red, C.yellow, C.blue][i % 3], class: "bulb" })); }
+  kids.push(el("rect", { x: -54, y: -172, width: 108, height: 22, rx: 6, fill: C.red2 }), el("text", { x: 0, y: -156, class: "world-label", style: "font-size:11px", text: "MERRY CHRISTMAS" }));
+  kids.push(wreath(0, -186, 10));
+  return el("g", {}, kids);
+}
+
+function marketStall(kind) {
+  const goods = kind === "ornaments"
+    ? [C.red, C.blue, C.yellow, C.pink, C.firC].map((c, i) => el("circle", { cx: -48 + i * 24, cy: -48, r: 8, fill: c }))
+    : [-48, -24, 0, 24, 48].map((x) => gingerMan(x, -30, 0.5));
+  return stall(0, 0, kind === "ornaments" ? C.firB : C.purple, C.snow, [...goods, el("text", { x: 0, y: -16, class: "world-label small", text: kind === "ornaments" ? "BAUBLES" : "GINGERBREAD" })]);
 }
 
 const at = (x, y, s, kids, extra = {}) => el("g", { transform: `translate(${x} ${y}) scale(${s})`, ...extra }, kids);
@@ -821,6 +954,15 @@ export function buildMap({ names, sealed, bells, onOpen, onMusic, story, portrai
   // everything else, sorted back to front by its baseline
   const items = [];
   for (const [kind, x, y, s] of L.deco) items.push({ y, g: at(x, y, s, [decoBuild(kind, story)]) });
+  for (const [x1, y1, x2, y2] of [[960, 1151, 1078, 1099], [1302, 1099, 1380, 1101], [1380, 1101, 1660, 1111], [820, 895, 1000, 840]]) {
+    const fest = el("g", {});
+    const sag = Math.hypot(x2 - x1, y2 - y1) * 0.12, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + sag * 2;
+    fest.appendChild(P(`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`, "none", { stroke: C.ink, "stroke-width": 1.4, opacity: 0.6 }));
+    const n = Math.round(Math.hypot(x2 - x1, y2 - y1) / 18);
+    for (let i = 1; i < n; i++) { const t = i / n, u = 1 - t; fest.appendChild(el("circle", { cx: u * u * x1 + 2 * u * t * cx + t * t * x2, cy: u * u * y1 + 2 * u * t * cy + t * t * y2 + 4, r: 3.4, fill: [C.red, C.yellow, C.firC, C.blue, C.pink][i % 5], class: "bulb" })); }
+    items.push({ y: Math.max(y1, y2) + 80, g: fest });
+  }
+  items.push({ y: 841, g: at(1000, 841 + 92 * 0.6, 0.6, [lampPost(0, 0)]) });
   const places = {};
   for (const [id, [x, y, s]] of Object.entries(L.places)) {
     const g = el("g", { class: "place", "data-id": id, tabindex: 0, role: "link", "aria-label": names[id] }, [el("g", { class: "lift" }, [at(x, y, s, [PLACE_DRAW[id](0, 0)])])]);
@@ -976,7 +1118,9 @@ const SPRAWL = {
     ["gingerHouse", 410, 1060, 0.62], ["carolers", 700, 985, 0.7], ["gifts", 1330, 1262, 0.8], ["nutcracker", 1700, 1262, 0.55], ["nutcracker", 2030, 1262, 0.55],
     ["snowfamily", 2150, 1275, 0.7], ["skaters", 1035, 1125, 0.55], ["bunting", 830, 915, 0.7], ["carolers", 1600, 860, 0.5],
     ["cane", 1965, 860, 0.5], ["cane", 1935, 800, 0.46], ["cane", 1900, 735, 0.44], ["cane", 1880, 690, 0.42],
-    ["cane", 1010, 905, 0.5], ["gifts", 560, 920, 0.5], ["snowman", 2300, 900, 0.5]
+    ["cane", 1010, 905, 0.5], ["gifts", 560, 920, 0.5],
+    ["lightDeer", 2235, 925, 0.8], ["lightDeer", 2300, 945, 0.65], ["lightDeer", 820, 1060, 0.7], ["globe", 2275, 1290, 0.6], ["ice", 925, 815, 0.6], ["mailbox", 2120, 1070, 0.7],
+    ["arch", 845, 1262, 0.7], ["baubles", 290, 1150, 0.55], ["gingerStall", 1505, 1150, 0.55], ["lightDeer", 1240, 760, 0.5]
   ],
   houses: [
     [880, 1010, 0.6, C.yellow, C.red2, true], [1160, 1080, 0.62, C.blue, C.navy], [1300, 1100, 0.64, C.pink, C.navy, true], [1560, 1040, 0.6, C.teal, C.purple2],
@@ -1053,6 +1197,8 @@ export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story, phas
     land.appendChild(P(caps, capCol));
   };
   peaks([[-40, 420], [140, 250], [330, 380], [520, 200], [760, 360], [930, 230], [1150, 380], [1340, 180], [1560, 340], [1720, 220], [1900, 330], [2130, 160], [2400, 330], [2500, 300]], "#bfe6f4", "#ffffff");
+  land.appendChild(skiResort());
+  land.appendChild(yeti());
   peaks([[-40, 560], [200, 400], [420, 520], [620, 430], [860, 560], [1060, 470], [1300, 600], [1560, 470], [1780, 520], [2000, 380], [2160, 452], [2300, 420], [2450, 520]], "#9fd6ec", "#ffffff");
   // the Observatory's ledge on the near peak
   land.appendChild(P("M 2040 470 Q 2140 440 2250 462 L 2240 480 Q 2140 470 2050 488 Z", C.snow));
@@ -1083,7 +1229,7 @@ export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story, phas
   for (const [kind, x, y, s] of L.deco) items.push({ y, g: el("g", { class: "deco", "data-kind": kind }, [at(x, y, s, [decoBuild(kind, story)])]) });
   // a few mushroom cottages tucked here and there
   const mush = (x, y, s, cap) => at(x, y, s, [shadow(0, 0, 40, 6), el("rect", { x: -26, y: -40, width: 52, height: 40, rx: 8, fill: "#f1e3c8" }), P("M -40 -34 Q -40 -96 0 -98 Q 40 -96 40 -34 Q 0 -26 -40 -34 Z", cap), el("circle", { cx: -14, cy: -66, r: 5, fill: "#fff" }), el("circle", { cx: 12, cy: -78, r: 5, fill: "#fff" }), el("circle", { cx: 20, cy: -52, r: 5, fill: "#fff" }), P("M 4 0 V -22 Q 10 -28 16 -22 V 0 Z", C.wood3)]);
-  [[1560, 640, 0.42, C.red], [1610, 655, 0.44, C.purple], [1365, 660, 0.4, C.teal], [2250, 1150, 0.7, C.orange], [760, 1060, 0.6, C.pink]].forEach(([x, y, s, c]) => items.push({ y, g: mush(x, y, s, c) }));
+  [[1560, 640, 0.42, C.red], [1610, 655, 0.44, C.purple], [1365, 660, 0.4, C.teal],  [760, 1060, 0.6, C.pink]].forEach(([x, y, s, c]) => items.push({ y, g: mush(x, y, s, c) }));
   items.push({ y: L.bridge[1], g: at(L.bridge[0], L.bridge[1], L.bridge[2], [bridge(0, 0)]) });
   const places = {};
   for (const [id, [x, y, s]] of Object.entries(L.places)) {

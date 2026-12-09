@@ -116,3 +116,39 @@ The page reads the limits from the server, so nothing on the page needs changing
   Requiring a particular domain (e.g. `.edu`) would narrow this; ask if you want that.
 - Questions asked of the instruments are free and unlimited by design; their small-range answers are
   part of the page.
+
+---
+
+# The Night Before (Puzzle 3): backend setup
+
+The December puzzle (`public/puzzles/the-night-before/`) uses the **same Supabase project** as
+The Quiet Instruments, with its own private schema `nb_private`. Sign-in emails, SMTP and rate
+limits are already set up, so this takes about two minutes.
+
+1. In **SQL Editor → New query**, paste the whole of [`night-before.sql`](night-before.sql) and click **Run**.
+2. In a new query, paste the whole of your private seed, `night-before.private.sql`, and click **Run**.
+   It holds every answer and the positions of the Last Table and the Rematch. **Never commit it**
+   (`.gitignore` already ignores `*.private.sql`).
+3. Nothing on the page needs changing: `config.js` already points at the project. Until step 1 is done,
+   the page still works for free play and shows "The seals open soon".
+
+Optional: the Magic Link and Confirm signup emails say "The Quiet Instruments". If you want them to
+name both puzzles, change the subject to `Your code for Sawyer's puzzles`.
+
+## Looking at the results
+
+```sql
+-- who has played, how many bells they have, and when they flew the sleigh
+select u.email, p.started_at, p.sealed, p.used, p.finished_at, p.crowned_at, p.display_name
+from nb_private.progress p join auth.users u on u.id = p.user_id
+order by p.crowned_at nulls last, p.finished_at nulls last, p.started_at;
+
+-- every seal attempt
+select u.email, g.setting, g.guess, g.correct, g.at
+from nb_private.guesses g join auth.users u on u.id = g.user_id
+order by g.at desc;
+
+-- reset a player
+delete from nb_private.progress where user_id = (select id from auth.users where email = 'you@example.com');
+delete from nb_private.guesses  where user_id = (select id from auth.users where email = 'you@example.com');
+```

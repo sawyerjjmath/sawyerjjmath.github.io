@@ -265,3 +265,19 @@ body[data-view=belfry] .axis.big, body[data-view=hangar] .axis.big { fill: #fff;
   .story .char-svg { width: 54px; height: 80px; }
   .story .bubble { margin-bottom: 40px; font-size: 14px; }
 }
+
+/* evening and night over the village */
+.map-svg .dim { mix-blend-mode: multiply; pointer-events: none; }
+.night-sky, .lights, .santa { pointer-events: none; }
+.map.night { background: #2c376c; }
+.map.dusk { background: #f6d9cc; }
+.lights .mirror { transition: transform 0.2s; }
+.lights .mirror.hover { transform: translateY(-8px); }
+.core.tw { animation: bulb 1.7s ease-in-out infinite alternate; }
+@keyframes bulb { from { opacity: 1; } to { opacity: 0.3; } }
+.aurora-night .aurora { opacity: 0.32; }
+.shooting { opacity: 0; animation: shoot 18s linear infinite; }
+@keyframes shoot { 0% { opacity: 0; transform: translateX(0); } 1% { opacity: 1; } 5% { opacity: 0; transform: translateX(320px); } 100% { opacity: 0; transform: translateX(320px); } }
+.santa .nose { animation: blink 0.9s infinite; }
+.carol-note { font-size: 22px; }
+@media (prefers-reduced-motion: reduce) { .shooting, .core.tw, .santa .nose { animation: none !important; } }

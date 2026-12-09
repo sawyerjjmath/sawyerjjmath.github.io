@@ -1,6 +1,6 @@
 import { html, el } from "./svg.js";
 import { pip, krampus, bellIcon } from "./art.js";
-import { buildSprawl } from "./world.js";
+import { buildSprawl, decorate, lightUp } from "./world.js";
 import { buildScene } from "./scenes.js";
 import { Krampus } from "./krampus.js";
 import { Music } from "./music.js";
@@ -59,6 +59,13 @@ const STORY = [
   "opens for one last game.   — Pip"
 ];
 
+/* the day draws on as the bells come home: dusk at four, night for the last stretch */
+function timeOfDay(bells) {
+  const forced = new URLSearchParams(location.search).get("time");
+  if (["day", "dusk", "night"].includes(forced)) return forced;
+  return bells >= 6 ? "night" : bells >= 4 ? "dusk" : "day";
+}
+
 function showWorld() {
   music.setTune("village");
   document.body.dataset.view = "world";
@@ -72,9 +79,12 @@ function showWorld() {
     if (p === portrait) return;
     portrait = p;
     app.innerHTML = "";
-    const { svg, gramo } = buildSprawl({ names, sealed, bells: sealed.size, story: STORY, onOpen: (id) => go(id), onMusic: toggleMusic });
-    const box = html("div", { class: "map" + (p ? " tall" : "") }, [svg]);
+    const phase = timeOfDay(sealed.size);
+    const { svg, gramo } = buildSprawl({ names, sealed, bells: sealed.size, story: STORY, phase, onOpen: (id) => go(id), onMusic: toggleMusic });
+    const box = html("div", { class: "map " + phase + (p ? " tall" : "") }, [svg]);
     app.appendChild(box);
+    decorate(svg);
+    lightUp(svg, phase);
     // on a phone held upright the whole valley would be tiny, so it fills the height and can be panned sideways
     if (p) { svg.setAttribute("preserveAspectRatio", "xMidYMid meet"); requestAnimationFrame(() => { box.scrollLeft = (box.scrollWidth - box.clientWidth) * 0.35; }); }
     updateGramo(gramo);

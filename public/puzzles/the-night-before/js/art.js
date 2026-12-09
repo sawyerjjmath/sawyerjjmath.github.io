@@ -165,6 +165,9 @@ function townTree(x, y) {
   g.appendChild(P("M -100 -60 Q 0 -30 96 -76", "none", { stroke: C.red, "stroke-width": 5, "stroke-linecap": "round" }));
   g.appendChild(P("M -80 -124 Q 6 -96 78 -140", "none", { stroke: C.yellow, "stroke-width": 5, "stroke-linecap": "round" }));
   g.appendChild(P("M -58 -176 Q 0 -156 52 -188", "none", { stroke: C.red, "stroke-width": 5, "stroke-linecap": "round" }));
+  [[-100, -60, 0, -30, 96, -76], [-80, -124, 6, -96, 78, -140], [-58, -176, 0, -156, 52, -188]].forEach(([ax, ay, cx, cy, bx, by], j) => {
+    for (let k = 1; k < 10; k++) { const t = k / 10, u = 1 - t; g.appendChild(el("circle", { cx: u * u * ax + 2 * u * t * cx + t * t * bx, cy: u * u * ay + 2 * u * t * cy + t * t * by + 4, r: 3.6, fill: ["#fff6c0", C.pink, "#9ff0ff"][(k + j) % 3], class: "bulb" })); }
+  });
   for (const [bx, by, c] of [[-70, -52, C.red], [40, -48, C.blue], [-30, -110, C.yellow], [56, -116, C.red], [-46, -160, C.blue], [26, -172, C.yellow], [-6, -214, C.red], [90, -44, C.yellow], [-96, -40, C.blue]]) {
     g.appendChild(el("circle", { cx: bx, cy: by, r: 8, fill: c, class: "light" }));
     g.appendChild(el("circle", { cx: bx - 2.5, cy: by - 2.5, r: 2.4, fill: "#fff", opacity: 0.7 }));

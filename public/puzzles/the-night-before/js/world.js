@@ -471,3 +471,219 @@ export function buildWorld({ names, sealed, bells, onOpen, onMusic, story }) {
   gramo.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onMusic(); } });
   return { svg, places, sleigh, gramo };
 }
+
+/* ------------------------------------------------------------------ one big map that fits the screen */
+/* Each entry: a builder and its spot in the landscape layout (2400 x 1350) and the portrait layout (1200 x 2160):
+   [x, y, scale]. Places also carry a sign. */
+
+const PLACE_DRAW = {
+  hangar, tree: townTree, kitchen: cottage,
+  pond: (x, y) => G(x, y, [el("g", { transform: "scale(1.5)" }, [pondArt(0, 0)])]),
+  rooftops: (x, y) => G(x, y, [el("g", { transform: "scale(1.15)" }, [houseRow(0, 0)])]),
+  field: (x, y) => G(x, y, [el("g", { transform: "scale(1.25)" }, [forts(0, 0)])]),
+  belfry,
+  observatory: (x, y) => G(x, y, [el("g", { transform: "scale(1.2)" }, [observatory(0, 0)])])
+};
+const PLACE_META = {
+  hangar: { num: "IV", col: C.red, sign: [0, 40] }, tree: { num: "I", col: C.firA, sign: [0, 46] }, kitchen: { num: "II", col: C.orange2, sign: [0, 40] },
+  pond: { num: "V", col: C.teal2, sign: [0, 96] }, rooftops: { num: "VI", col: C.blue2, sign: [230, 44] }, field: { num: "VII", col: C.navy, sign: [0, 44] },
+  belfry: { num: "III", col: C.purple2, sign: [0, 40] }, observatory: { num: "★", col: C.gold2, sign: [0, 40] }
+};
+
+const LAYOUT = {
+  land: {
+    W: 2400, H: 1350, sign: 1,
+    rows: [600, 880, 1230],
+    places: {
+      observatory: [2235, 500, 0.6], belfry: [1950, 600, 0.6],
+      kitchen: [560, 880, 0.72], pond: [960, 845, 0.72], rooftops: [1250, 885, 0.72],
+      hangar: [790, 1230, 0.9], tree: [1185, 1215, 0.9], field: [1830, 1225, 0.88]
+    },
+    deco: [
+      ["skiHill", 90, 600, 0.55], ["workshop", 830, 600, 0.55], ["ferris", 1240, 497, 0.55], ["cottages", 1430, 610, 0.55],
+      ["stable", 170, 880, 0.72], ["reindeer", 70, 885, 0.8], ["reindeer", 300, 895, 0.75], ["flight", 1960, 905, 0.68],
+      ["board", 30, 1205, 0.88], ["stall", 1440, 1240, 0.85], ["post", 2210, 1225, 0.85], ["snowman", 1560, 1265, 0.8], ["snowman", 2060, 900, 0.6],
+      ["candy", 470, 905, 0.7], ["candy", 650, 905, 0.7], ["ginger", 610, 915, 1], ["lamp", 990, 1260, 0.85], ["lamp", 1390, 1250, 0.85], ["lamp", 1115, 900, 0.7],
+      ["hut", 1080, 850, 0.6], ["sled", 1720, 620, 0.55]
+    ],
+    sleigh: [400, 1265, 0.85], pip: [345, 1300, 1.05], gramo: [985, 1300, 0.8], krampus: [2090, 1170, 0.75],
+    path: "M 300 1290 Q 1300 1305 2330 1290 Q 2390 1100 2250 935 Q 1200 950 110 930 Q 30 790 140 650 Q 1100 665 1870 650 Q 2060 630 2190 540",
+    track: 1338
+  },
+  port: {
+    W: 1200, H: 2160, sign: 1.3,
+    rows: [520, 790, 1080, 1410, 1760, 2060],
+    places: {
+      observatory: [1010, 360, 0.5], belfry: [830, 520, 0.5],
+      kitchen: [230, 1080, 0.62], pond: [800, 1050, 0.62],
+      rooftops: [330, 1410, 0.66], field: [960, 1405, 0.7],
+      hangar: [250, 1760, 0.8], tree: [710, 1745, 0.8]
+    },
+    deco: [
+      ["skiHill", 20, 520, 0.42], ["ferris", 540, 430, 0.45],
+      ["workshop", 250, 790, 0.5], ["cottages", 560, 800, 0.48],
+      ["flight", 1020, 815, 0.4], ["stable", 120, 1410, 0.6],
+      ["post", 1040, 1760, 0.7],
+      ["board", 20, 2080, 0.78], ["stall", 1010, 2075, 0.75], ["snowman", 880, 2090, 0.7], ["lamp", 470, 1780, 0.8], ["lamp", 820, 1780, 0.8]
+    ],
+    sleigh: [420, 2085, 0.8], pip: [360, 2120, 0.95], gramo: [720, 2120, 0.8], krampus: [1110, 1340, 0.6],
+    path: "M 120 2135 Q 600 2150 1130 2130 Q 1180 1980 1060 1810 Q 600 1830 80 1800 Q 20 1620 120 1460 Q 600 1475 1110 1450 Q 1180 1290 1050 1130 Q 600 1140 80 1120 Q 20 960 120 830 Q 600 840 1100 820 Q 1180 700 1060 570 Q 900 560 880 540",
+    track: 2150
+  }
+};
+
+function decoBuild(kind, story) {
+  switch (kind) {
+    case "skiHill": return skiHill(0, 0);
+    case "workshop": return workshop(0, 0);
+    case "ferris": return ferrisWheel(0, 0);
+    case "cottages": return cottageRow(0, 0);
+    case "stable": return stable(0, 0);
+    case "reindeer": return reindeer(0, 0, 1);
+    case "flight": return flightSchool(0, 0);
+    case "board": return noticeBoard(0, 0, story);
+    case "stall": return stall(0, 0, C.red, C.snow, [mug(-50, -44, C.red), mug(-20, -44, C.snow), mug(10, -44, C.yellow), mug(40, -44, C.firB), el("text", { x: 0, y: -16, class: "world-label small", text: "COCOA" })]);
+    case "post": return postOffice(0, 0);
+    case "snowman": return snowman(0, 0, 1);
+    case "candy": return candyCane(0, 0);
+    case "ginger": return gingerMan(0, 0, 1.3);
+    case "lamp": return lampPost(0, 0);
+    case "hut": return iceHut(0, 0);
+    case "sled": return sledders(0, 0);
+  }
+  return el("g");
+}
+
+const at = (x, y, s, kids, extra = {}) => el("g", { transform: `translate(${x} ${y}) scale(${s})`, ...extra }, kids);
+
+export function buildMap({ names, sealed, bells, onOpen, onMusic, story, portrait }) {
+  seed = 11;
+  const L = portrait ? LAYOUT.port : LAYOUT.land;
+  const { W, H } = L;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "map-svg", preserveAspectRatio: "xMidYMid meet", role: "group", "aria-label": "The North Pole village" });
+  svg.appendChild(el("defs", {}, [
+    el("linearGradient", { id: "msky", x1: 0, y1: 0, x2: 0, y2: 1 }, [el("stop", { offset: 0, "stop-color": "#2aa8dc" }), el("stop", { offset: (2000 / (2000 + (portrait ? 620 : 640))).toFixed(4), "stop-color": "#2aa8dc" }), el("stop", { offset: 1, "stop-color": "#bfeefa" })]),
+    el("linearGradient", { id: "mnight", x1: 0, y1: 0, x2: 1, y2: 0 }, [el("stop", { offset: 0, "stop-color": "#2a3f8f", "stop-opacity": 0 }), el("stop", { offset: 1, "stop-color": "#1e2852", "stop-opacity": 0.9 })]),
+    el("path", { id: "wpath", d: L.path }),
+    el("path", { id: "wtrack", d: `M -300 ${L.track} H ${W + 300}` })
+  ]));
+  const skyH = portrait ? 620 : 640;
+  svg.appendChild(el("rect", { x: -2000, y: -2000, width: W + 4000, height: skyH + 2000, fill: "url(#msky)" }));
+  svg.appendChild(el("rect", { x: W * 0.55, y: 0, width: W * 0.45, height: skyH * 0.75, fill: "url(#mnight)" }));
+  for (let i = 0; i < 70; i++) { const x = W * 0.6 + rand() * W * 0.4, y = rand() * skyH * 0.55; svg.appendChild(el("circle", { cx: x, cy: y, r: 1 + rand() * 2, fill: "#fff", opacity: 0.25 + 0.7 * (x - W * 0.6) / (W * 0.4), class: i % 5 ? null : "twinkle" })); }
+  svg.appendChild(at(W * 0.55, portrait ? 60 : 40, portrait ? 0.5 : 0.9, [aurora(0, 0, 1000)]));
+  svg.appendChild(el("circle", { cx: W * 0.86, cy: 90, r: 34, fill: "#fbf6dc" }), el("circle", { cx: W * 0.86 + 15, cy: 80, r: 30, fill: "#253468", opacity: 0.9 }));
+  svg.appendChild(el("circle", { cx: W * 0.12, cy: 100, r: 100, fill: "#fff8d6", opacity: 0.3 }), el("circle", { cx: W * 0.12, cy: 100, r: 48, fill: "#fff6c4" }));
+  for (const [fx, fy, s] of portrait ? [[0.35, 120, 0.7], [0.62, 220, 0.6], [0.2, 300, 0.5]] : [[0.3, 90, 0.8], [0.5, 160, 0.7], [0.68, 80, 0.6], [0.2, 260, 0.5]]) svg.appendChild(cloud(W * fx, fy, s));
+  svg.appendChild(at(W * (portrait ? 0.5 : 0.42), portrait ? 260 : 230, portrait ? 0.5 : 0.6, [balloon(0, 0)], { class: "balloon-wrap" }));
+  // mountains
+  let d = `M -20 ${skyH + 40} L -20 ${skyH - 200}`, caps = "";
+  for (let x = 0; x <= W; x += 240) { const pk = skyH - 260 - rand() * 150; d += ` L ${x + 120} ${pk} L ${x + 240} ${skyH - 180 - rand() * 50}`; caps += `M ${x + 120} ${pk} l -26 30 q 13 -8 26 6 q 13 -14 26 -6 Z `; }
+  svg.appendChild(P(`M -2000 ${skyH + 40} V ${skyH - 200} H -20 ` + d.slice(d.indexOf("L", 2)) + ` L ${W + 20} ${skyH - 200} H ${W + 2000} V ${skyH + 40} Z`, "#a9dff2"));
+  svg.appendChild(P(caps, C.snow));
+  // terraces of snow, back to front
+  const rows = L.rows;
+  const edge = (y, col, rise = 0) => P(`M -2000 ${H + 2000} V ${y - 70} L -20 ${y - 70} Q ${W * 0.3} ${y - 110} ${W * 0.6} ${y - 80} Q ${W * 0.85} ${y - 60 - rise} ${W + 20} ${y - 120 - rise} L ${W + 2000} ${y - 120 - rise} V ${H + 2000} Z`, col);
+  rows.forEach((y, i) => {
+    const col = i % 2 ? C.snow : C.snow1;
+    svg.appendChild(edge(y, col, i === 0 ? (portrait ? 140 : 160) : 0));
+    svg.appendChild(P(`M -20 ${y - 70} Q ${W * 0.3} ${y - 110} ${W * 0.6} ${y - 80} Q ${W * 0.85} ${y - 60 - (i === 0 ? (portrait ? 140 : 160) : 0)} ${W + 20} ${y - 120 - (i === 0 ? (portrait ? 140 : 160) : 0)}`, "none", { stroke: C.snow2, "stroke-width": 4, opacity: 0.6 }));
+  });
+  // a hill under the belfry and the observatory
+  const hillX = portrait ? 700 : 1800;
+  svg.appendChild(P(`M ${hillX} ${rows[0] + 10} Q ${hillX + 160} ${rows[0] - 120} ${hillX + 300} ${rows[0] - 130} Q ${W - 80} ${rows[0] - 240} ${W + 20} ${rows[0] - 260} V ${rows[0] + 20} Z`, C.snow1));
+  // the path
+  svg.appendChild(el("use", { href: "#wpath", stroke: C.snow2, "stroke-width": 34, fill: "none", "stroke-linecap": "round" }));
+  svg.appendChild(el("use", { href: "#wpath", stroke: "#eef8fc", "stroke-width": 24, fill: "none", "stroke-linecap": "round" }));
+  svg.appendChild(el("use", { href: "#wpath", stroke: C.snow2, "stroke-width": 4, fill: "none", "stroke-dasharray": "3 16" }));
+  // trees along each terrace, behind its buildings
+  rows.forEach((y, i) => {
+    const s = portrait ? 0.35 + i * 0.08 : 0.45 + i * 0.16;
+    for (let x = 20 + rand() * 60; x < W; x += (portrait ? 110 : 150) + rand() * 120) svg.appendChild(fir(x, y - (portrait ? 70 : 90) - rand() * 20, s * (0.8 + rand() * 0.4)));
+  });
+
+  // everything else, sorted back to front by its baseline
+  const items = [];
+  for (const [kind, x, y, s] of L.deco) items.push({ y, g: at(x, y, s, [decoBuild(kind, story)]) });
+  const places = {};
+  for (const [id, [x, y, s]] of Object.entries(L.places)) {
+    const g = el("g", { class: "place", "data-id": id, tabindex: 0, role: "link", "aria-label": names[id] }, [el("g", { class: "lift" }, [at(x, y, s, [PLACE_DRAW[id](0, 0)])])]);
+    places[id] = g;
+    items.push({ y, g });
+  }
+  const [sx0, sy0, ss] = L.sleigh;
+  const sleigh = at(sx0, sy0, ss, [
+    shadow(60, 30, 100, 10),
+    P("M 0 0 Q 8 -58 76 -56 L 126 -56 Q 160 -56 150 -20 L 142 10 H 10 Z", C.red),
+    P("M 26 -32 H 130", "none", { stroke: C.gold, "stroke-width": 6, "stroke-linecap": "round" }),
+    P("M -10 26 H 150 Q 176 26 170 -6", "none", { stroke: C.gold2, "stroke-width": 7, "stroke-linecap": "round" }),
+    P("M 40 10 V 26 M 116 10 V 26", "none", { stroke: C.gold2, "stroke-width": 6 }),
+    P("M 60 -56 Q 46 -92 80 -98 Q 110 -92 98 -56 Z", C.purple),
+    el("rect", { x: 4, y: -82, width: 160, height: 5, rx: 2.5, fill: C.wood3 }),
+    ...Array.from({ length: 7 }, (_, i) => bellIcon(14 + i * 23, -66, 0.85, i < bells)),
+    el("rect", { x: 10, y: 40, width: 140, height: 30, rx: 15, fill: "#fff", stroke: C.snow2, "stroke-width": 2 }),
+    el("text", { x: 80, y: 61, class: "gramo-text", text: `${bells} of 7 bells home` })
+  ], { class: "sleigh" + (bells === 7 ? " ready" : "") });
+  items.push({ y: sy0, g: sleigh });
+  const gramo = at(L.gramo[0], L.gramo[1], L.gramo[2], [gramophone(0, 0)]);
+  items.push({ y: L.gramo[1], g: gramo });
+  items.push({ y: L.pip[1], g: at(L.pip[0], L.pip[1], L.pip[2], [elf(0, 0, 1.3, C.red)], { class: "pip-world" }) });
+  items.push({ y: L.krampus[1], g: at(L.krampus[0], L.krampus[1], L.krampus[2], [el("g", { class: "krampus-peek" }, [krampus(1)])]) });
+  items.sort((a, b) => a.y - b.y).forEach(({ g }) => svg.appendChild(g));
+
+  // walkers along the path
+  [[0, C.red, 70], [-20, C.firB, 80], [-45, C.purple, 75], [-60, C.blue, 90]].forEach(([begin, hat, dur]) => {
+    const w = el("g", { class: "walker" }, [el("g", { transform: `translate(0 6) scale(${portrait ? 0.5 : 0.55})` }, [elf(0, 0, 1, hat)])]);
+    w.appendChild(el("animateMotion", { dur: dur + "s", repeatCount: "indefinite", begin: begin + "s" }, [el("mpath", { href: "#wpath" })]));
+    svg.appendChild(w);
+  });
+  // the toy train along the bottom
+  svg.appendChild(el("rect", { x: -2000, y: L.track - 4, width: W + 4000, height: 6, fill: C.wood2, opacity: 0.5 }));
+  const train = el("g", { class: "train" }, [el("g", { transform: `scale(${portrait ? 0.6 : 0.7})` }, [
+    el("rect", { x: -60, y: -40, width: 70, height: 40, rx: 6, fill: C.red }), el("rect", { x: -30, y: -70, width: 40, height: 34, rx: 4, fill: C.red2 }),
+    el("rect", { x: -22, y: -62, width: 22, height: 16, rx: 2, fill: C.winOn }), el("rect", { x: -70, y: -60, width: 18, height: 22, fill: C.ink }),
+    el("circle", { cx: -40, cy: 2, r: 10, fill: C.ink }), el("circle", { cx: -6, cy: 2, r: 10, fill: C.ink }),
+    el("rect", { x: -150, y: -30, width: 80, height: 30, rx: 5, fill: C.firB }), giftBox(-128, -30, 22, 20, C.yellow, C.red), giftBox(-96, -30, 20, 26, C.purple, C.snow),
+    el("circle", { cx: -136, cy: 2, r: 8, fill: C.ink }), el("circle", { cx: -84, cy: 2, r: 8, fill: C.ink }),
+    el("rect", { x: -240, y: -30, width: 80, height: 30, rx: 5, fill: C.blue }), elf(-200, -28, 0.45, C.red, true),
+    el("circle", { cx: -226, cy: 2, r: 8, fill: C.ink }), el("circle", { cx: -174, cy: 2, r: 8, fill: C.ink })
+  ])]);
+  train.appendChild(el("animateMotion", { dur: "40s", repeatCount: "indefinite" }, [el("mpath", { href: "#wtrack" })]));
+  svg.appendChild(train);
+
+  // signs, on top of everything
+  const k = L.sign;
+  for (const [id, [x, y, s]] of Object.entries(L.places)) {
+    const m = PLACE_META[id];
+    const label = names[id];
+    const fs = 26 * k, ph = 50 * k, w = (label.length * 13.5 + 86) * k;
+    const room = w / 2 + (id === "observatory" ? 44 : 50) * k;
+    const sx = Math.max(room - 10 * k, Math.min(W - room, x + m.sign[0] * s)), sy = y + m.sign[1] * s;
+    const done = sealed.has(id);
+    const sign = el("g", { class: "sign place-sign", "data-id": id }, [
+      el("rect", { x: sx - w / 2, y: sy - ph / 2 + 5, width: w, height: ph, rx: ph / 2, fill: "#000", opacity: 0.14 }),
+      el("rect", { x: sx - w / 2, y: sy - ph / 2, width: w, height: ph, rx: ph / 2, fill: "#fff", class: "sign-pill" }),
+      el("circle", { cx: sx - w / 2 + ph / 2, cy: sy, r: ph * 0.38, fill: m.col }),
+      el("text", { x: sx - w / 2 + ph / 2, y: sy + 6 * k, class: "sign-num", style: `font-size:${17 * k}px`, text: m.num }),
+      el("text", { x: sx - w / 2 + ph + 4 * k, y: sy + 8 * k, class: "sign-text", style: `font-size:${fs}px`, text: label })
+    ]);
+    if (id !== "observatory") sign.appendChild(bellIcon(sx + w / 2 + 20 * k, sy - 2 * k, 1.5 * k, done));
+    else sign.appendChild(at(sx + w / 2 + 8 * k, sy - 12 * k, k, [el("rect", { x: 0, y: 0, width: 26, height: 22, rx: 5, fill: bells === 7 ? C.gold2 : C.navy }), el("path", { d: bells === 7 ? "M 6 0 v -6 a 7 7 0 0 1 14 0" : "M 6 0 v -6 a 7 7 0 0 1 14 0 v 6", stroke: bells === 7 ? C.gold2 : C.navy, "stroke-width": 3.5, fill: "none" })]));
+    sign.addEventListener("click", () => onOpen(id));
+    sign.addEventListener("mouseenter", () => places[id].classList.add("hover"));
+    sign.addEventListener("mouseleave", () => places[id].classList.remove("hover"));
+    svg.appendChild(sign);
+    const g = places[id];
+    if (done || (id === "observatory" && bells === 7)) g.classList.add("lit");
+    g.addEventListener("click", () => onOpen(id));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(id); } });
+  }
+  // falling snow
+  const snowG = el("g", { class: "snowfall", "aria-hidden": "true" });
+  for (let i = 0; i < 160; i++) snowG.appendChild(el("circle", { cx: rand() * W, cy: rand() * H, r: rand() * 3 + 1, fill: "#fff", opacity: 0.9, style: `animation-delay:${(-rand() * 16).toFixed(2)}s;animation-duration:${(10 + rand() * 10).toFixed(2)}s` }));
+  svg.appendChild(snowG);
+  const gEl = svg.querySelector(".gramophone");
+  gEl.addEventListener("click", onMusic);
+  gEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onMusic(); } });
+  return { svg, places, gramo: gEl };
+}

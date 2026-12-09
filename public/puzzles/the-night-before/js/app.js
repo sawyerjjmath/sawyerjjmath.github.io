@@ -1,6 +1,6 @@
 import { html, el } from "./svg.js";
 import { pip, krampus, bellIcon } from "./art.js";
-import { buildWorld, WORLD_W, VIEW_H } from "./world.js";
+import { buildMap } from "./world.js";
 import { buildScene } from "./scenes.js";
 import { Krampus } from "./krampus.js";
 import { Music } from "./music.js";
@@ -63,46 +63,48 @@ function showWorld() {
   music.setTune("village");
   document.body.dataset.view = "world";
   const app = $("app");
-  app.innerHTML = "";
   const sealed = sealedSet();
   const names = Object.fromEntries(GAMES.map((g) => [g.id, g.name]));
   names.observatory = "The Observatory";
-  const { svg, gramo } = buildWorld({ names, sealed, bells: sealed.size, story: STORY, onOpen: (id) => go(id), onMusic: toggleMusic });
-  const box = html("div", { class: "world", tabindex: 0 }, [svg]);
-  app.appendChild(box);
-  updateGramo(gramo);
-  if (server && server.finished_at) svg.classList.add("flown");
-  const crew = svg.querySelector(".crew-board");
-  if (crew) { crew.addEventListener("click", openCrew); crew.addEventListener("keydown", (e) => { if (e.key === "Enter") openCrew(); }); }
-  const size = () => {
-    const h = Math.max(520, window.innerHeight);
-    svg.style.height = h + "px";
-    svg.style.width = (h * WORLD_W) / VIEW_H + "px";
+  let portrait = null;
+  const draw = () => {
+    const p = window.innerHeight > window.innerWidth * 1.1;
+    if (p === portrait) return;
+    portrait = p;
+    app.innerHTML = "";
+    const { svg, gramo } = buildMap({ names, sealed, bells: sealed.size, story: STORY, portrait: p, onOpen: (id) => go(id), onMusic: toggleMusic });
+    app.appendChild(html("div", { class: "map" }, [svg]));
+    updateGramo(gramo);
+    if (server && server.finished_at) svg.classList.add("flown");
+    const crew = svg.querySelector(".crew-board");
+    if (crew) { crew.addEventListener("click", openCrew); crew.addEventListener("keydown", (e) => { if (e.key === "Enter") openCrew(); }); }
+    const pipG = svg.querySelector(".pip-world");
+    if (pipG) { pipG.setAttribute("tabindex", 0); pipG.setAttribute("role", "button"); pipG.setAttribute("aria-label", "Pip: hear the story again"); pipG.addEventListener("click", showStory); }
+    let seen = false;
+    try { seen = localStorage.getItem("night-before:story") === "1"; } catch (e) {}
+    if (!seen) showStory();
   };
-  size();
-  box.scrollLeft = worldScroll;
-  box.scrollTop = box.scrollHeight;
-  let drag = null, moved = false;
-  box.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; drag = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop }; moved = false; });
-  window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", onUp);
-  function onMove(e) {
-    if (!drag) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (Math.abs(dx) + Math.abs(dy) > 6) { moved = true; box.classList.add("dragging"); }
-    box.scrollLeft = drag.l - dx; box.scrollTop = drag.t - dy;
-  }
-  function onUp() { drag = null; setTimeout(() => box.classList.remove("dragging"), 0); }
-  box.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
-  box.addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-  box.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") box.scrollLeft += 160; if (e.key === "ArrowLeft") box.scrollLeft -= 160; });
-  const onResize = () => size();
-  window.addEventListener("resize", onResize);
-  cleanup = () => {
-    worldScroll = box.scrollLeft;
-    window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("resize", onResize);
-  };
+  draw();
+  window.addEventListener("resize", draw);
+  cleanup = () => window.removeEventListener("resize", draw);
   music.setBells(sealed.size);
+}
+
+function showStory() {
+  document.querySelectorAll(".story").forEach((x) => x.remove());
+  const ok = html("button", { class: "wood green", type: "button" }, ["Let's go!"]);
+  const box = html("div", { class: "story", role: "dialog", "aria-label": "Pip's story" }, [
+    el("svg", { viewBox: "-36 -52 72 106", class: "char-svg", "aria-hidden": "true" }, [pip(1)]),
+    html("div", { class: "bubble pop" }, [
+      html("p", { html: "<b>Help! Krampus stole our bells!</b> Without its seven silver bells, Santa's sleigh can't fly tonight." }),
+      html("p", { text: "He hid one in each corner of the village. He'll play you at every game, as often as you like, and he never loses a position he can win." }),
+      html("p", { html: "To win a bell back, you have to name the winning move in his <b>giant</b> position before you play it. Bring all seven home and the Observatory opens for one last game." }),
+      html("p", { class: "fine", text: "Tap any place to visit it. Tap me if you want to hear this again." }),
+      ok
+    ])
+  ]);
+  ok.addEventListener("click", () => { box.remove(); try { localStorage.setItem("night-before:story", "1"); } catch (e) {} });
+  $("app").appendChild(box);
 }
 
 function toggleMusic() {

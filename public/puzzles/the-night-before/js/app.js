@@ -74,33 +74,156 @@ function showWorld() {
   const names = Object.fromEntries(GAMES.map((g) => [g.id, g.name]));
   names.observatory = "The Observatory";
   let portrait = null;
-  const draw = () => {
+  const draw = (force) => {
     const p = window.innerHeight > window.innerWidth * 1.1;
-    if (p === portrait) return;
+    if (p === portrait && !force) return;
     portrait = p;
-    app.innerHTML = "";
+    const keepScroll = app.querySelector(".map")?.scrollLeft;
+    app.querySelectorAll(".map").forEach((m) => m.remove());
     const phase = timeOfDay(sealed.size);
-    const { svg, gramo } = buildSprawl({ names, sealed, bells: sealed.size, story: STORY, phase, onOpen: (id) => go(id), onMusic: toggleMusic });
+    const { svg, gramo } = buildSprawl({ names, sealed, bells: sealed.size, story: STORY, phase, afterStorm: blizzardSeen(), onOpen: (id) => go(id), onMusic: toggleMusic });
     const box = html("div", { class: "map " + phase + (p ? " tall" : "") }, [svg]);
-    app.appendChild(box);
+    app.prepend(box);
     decorate(svg);
     lightUp(svg, phase);
     // on a phone held upright the whole valley would be tiny, so it fills the height and can be panned sideways
-    if (p) { svg.setAttribute("preserveAspectRatio", "xMidYMid meet"); requestAnimationFrame(() => { box.scrollLeft = (box.scrollWidth - box.clientWidth) * 0.35; }); }
+    if (p) requestAnimationFrame(() => { box.scrollLeft = force && keepScroll != null ? keepScroll : (box.scrollWidth - box.clientWidth) * 0.35; });
     updateGramo(gramo);
     if (server && server.finished_at) svg.classList.add("flown");
     const crew = svg.querySelector(".crew-board");
     if (crew) { crew.addEventListener("click", openCrew); crew.addEventListener("keydown", (e) => { if (e.key === "Enter") openCrew(); }); }
     const pipG = svg.querySelector(".pip-world");
     if (pipG) { pipG.setAttribute("tabindex", 0); pipG.setAttribute("role", "button"); pipG.setAttribute("aria-label", "Pip: hear the story again"); pipG.addEventListener("click", showStory); }
-    let seen = false;
-    try { seen = localStorage.getItem("night-before:story") === "1"; } catch (e) {}
-    if (!seen) showStory();
+    const ty = svg.querySelector(".town-yeti");
+    if (ty) ty.addEventListener("click", () => { ty.classList.remove("waving"); void ty.getBBox(); ty.classList.add("waving"); music.chime(); });
   };
+  app.innerHTML = "";
   draw();
+  let seen = false;
+  try { seen = localStorage.getItem("night-before:story") === "1"; } catch (e) {}
+  if (!seen) showStory();
   window.addEventListener("resize", draw);
-  cleanup = () => window.removeEventListener("resize", draw);
+  const storm = scheduleBlizzard(sealed.size, () => draw(true));
+  cleanup = () => { window.removeEventListener("resize", draw); storm.cancel(); };
   music.setBells(sealed.size);
+}
+
+/* ---------------------------------------------------------------- the great blizzard
+   Once, somewhere around the halfway mark (three bells home), a blizzard rolls over the village at a
+   random moment. Something huge walks through the whiteout, and when it clears the yeti from the
+   mountain has been blown down into town, where he stays for the rest of the night. */
+const BLIZZ_KEY = "night-before:blizzard";
+function blizzardSeen() { try { return localStorage.getItem(BLIZZ_KEY) === "1"; } catch (e) { return false; } }
+function blizzardForced() {
+  if (new URLSearchParams(location.search).get("blizzard") === "now") return true;
+  try { return sessionStorage.getItem("nb-blizzard") === "now"; } catch (e) { return false; }
+}
+function scheduleBlizzard(bells, redraw) {
+  const timers = [];
+  let overlay = null, raf = 0, stopped = false;
+  const cancel = () => { stopped = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); overlay && overlay.remove(); music.wind(false); };
+  const forced = blizzardForced();
+  if (!forced && (blizzardSeen() || bells < 3 || bells >= 7)) return { cancel };
+  const later = (ms, f) => timers.push(setTimeout(() => { if (!stopped) f(); }, ms));
+  const begin = () => {
+    // wait for Pip's opening story or any open dialog to close first
+    if (document.querySelector(".story, .parchment-wrap, .crew-wrap")) return later(2000, begin);
+    try { sessionStorage.removeItem("nb-blizzard"); } catch (e) {}
+    run();
+  };
+  later(forced ? 1500 : 3000 + Math.random() * 7000, begin);
+
+  function run() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canvas = html("canvas", { class: "blizz-snow" });
+    const fog = html("div", { class: "blizz-fog" });
+    const walker = html("div", { class: "blizz-walker", "aria-hidden": "true", html: YETI_SHADOW });
+    const shout = html("div", { class: "blizz-shout bubble pop", role: "status" });
+    overlay = html("div", { class: "blizzard" }, [canvas, fog, walker, shout]);
+    $("app").appendChild(overlay);
+    const map = document.querySelector(".map");
+    map && map.classList.add("storm");
+    music.wind(true);
+    const ctx = canvas.getContext("2d");
+    const fit = () => { canvas.width = overlay.clientWidth * devicePixelRatio; canvas.height = overlay.clientHeight * devicePixelRatio; };
+    fit();
+    const flakes = Array.from({ length: 1400 }, () => ({ x: Math.random(), y: Math.random(), v: 0.5 + Math.random(), r: 0.6 + Math.random() * 2.4 }));
+    let level = 0, target = 0.45, fogLevel = 0, fogTarget = 0, last = performance.now();
+    const say = (t) => { shout.textContent = t; shout.classList.remove("pop"); void shout.offsetWidth; shout.classList.add("pop"); shout.style.display = t ? "" : "none"; };
+    const frame = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      level += (target - level) * Math.min(1, dt * 0.9);
+      fogLevel += (fogTarget - fogLevel) * Math.min(1, dt * 1.1);
+      fog.style.opacity = fogLevel.toFixed(3);
+      const W = canvas.width, H = canvas.height, s = devicePixelRatio;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = `rgba(225,238,248,${(level * 0.35).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#fff"; ctx.lineCap = "round";
+      const n = Math.floor(flakes.length * level);
+      const gust = 1 + Math.sin(now / 700) * 0.35;
+      for (let i = 0; i < n; i++) {
+        const f = flakes[i];
+        const vx = (0.5 + level * 1.6) * f.v * gust, vy = 0.18 * f.v;
+        f.x += vx * dt; f.y += vy * dt + Math.sin(now / 300 + i) * 0.0008;
+        if (f.x > 1.05) { f.x = -0.05; f.y = Math.random(); }
+        if (f.y > 1.02) f.y = -0.02;
+        ctx.globalAlpha = 0.5 + 0.5 * (f.r / 3);
+        ctx.lineWidth = f.r * s;
+        ctx.beginPath(); ctx.moveTo(f.x * W, f.y * H); ctx.lineTo(f.x * W - vx * 0.03 * W * (reduce ? 0.2 : 1), f.y * H - vy * 0.03 * H); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    window.addEventListener("resize", fit);
+
+    say("Brrr… the wind's picking up!");
+    later(3200, () => { target = 1; fogTarget = 0.55; say("BLIZZARD! Hold on to your hats!"); });
+    later(6200, () => { fogTarget = 0.97; say(""); });
+    later(7600, () => {
+      // behind the whiteout the village changes
+      try { localStorage.setItem(BLIZZ_KEY, "1"); } catch (e) {}
+      redraw();
+      const m = document.querySelector(".map"); m && m.classList.add("storm");
+      fogTarget = 0.86;
+      walker.classList.add("go");
+      music.stomp();
+    });
+    later(8600, () => music.stomp());
+    later(9600, () => music.stomp());
+    later(10600, () => music.stomp());
+    later(11800, () => { fogTarget = 0; target = 0.25; });
+    later(14200, () => { target = 0; });
+    later(15400, () => {
+      cancelAnimationFrame(raf); window.removeEventListener("resize", fit);
+      overlay.remove(); overlay = null; music.wind(false);
+      document.querySelector(".map")?.classList.remove("storm");
+      afterBlizzard(bells);
+    });
+  }
+  return { cancel };
+}
+
+const YETI_SHADOW = `<svg viewBox="-160 -330 320 340"><g fill="#7f93a8"><path d="M -120 0 Q -150 -120 -120 -200 Q -150 -280 -60 -300 L -40 -326 L -24 -298 Q 0 -306 24 -298 L 40 -326 L 60 -300 Q 150 -280 120 -200 Q 150 -120 120 0 Z"/><path d="M -120 -190 Q -175 -130 -150 -40 L -128 -44 Q -140 -120 -100 -160 Z"/><path d="M 120 -190 Q 175 -130 150 -40 L 128 -44 Q 140 -120 100 -160 Z"/><rect x="-90" y="-20" width="60" height="30" rx="14"/><rect x="30" y="-20" width="60" height="30" rx="14"/></g><circle cx="-34" cy="-236" r="9" fill="#dfe9f3"/><circle cx="34" cy="-236" r="9" fill="#dfe9f3"/></svg>`;
+
+function afterBlizzard(bells) {
+  document.querySelectorAll(".story").forEach((x) => x.remove());
+  const left = 7 - bells;
+  const ok = html("button", { class: "wood green", type: "button" }, ["Welcome to the village, Yeti!"]);
+  const box = html("div", { class: "story", role: "dialog", "aria-label": "Pip" }, [
+    el("svg", { viewBox: "-36 -52 72 106", class: "char-svg", "aria-hidden": "true" }, [pip(1)]),
+    html("div", { class: "bubble pop" }, [
+      html("p", { html: "<b>Phew!</b> That was the biggest blizzard the North Pole has had in a hundred years." }),
+      html("p", { text: "Wait… something enormous just stomped past the cocoa stall. Is that… the YETI from the mountain?!" }),
+      html("p", { text: "The storm must have blown him all the way down into the village. He looks friendly. And very, very cold." }),
+      html("p", { text: `Somebody get him a cocoa. Then back to work — Krampus still has ${left} of our bells!` }),
+      ok
+    ])
+  ]);
+  ok.addEventListener("click", () => box.remove());
+  $("app").appendChild(box);
+  music.chime();
 }
 
 function showStory() {

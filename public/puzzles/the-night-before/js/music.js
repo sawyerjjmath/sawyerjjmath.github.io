@@ -131,6 +131,30 @@ export class Music {
     else if (this.ctx) { clearTimeout(this.timer); this._fade(); }
     return this.on;
   }
+  /* a howling wind made from filtered noise */
+  wind(on) {
+    if (!on) {
+      if (this.windNodes) { const { g, src, lfo } = this.windNodes; const t = this.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.5); setTimeout(() => { try { src.stop(); lfo.stop(); } catch (e) {} }, 1700); this.windNodes = null; }
+      return;
+    }
+    if (!this.on || !this.ctx || this.windNodes) return;
+    const c = this.ctx, len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 500; bp.Q.value = 1.6;
+    const lfo = c.createOscillator(); lfo.frequency.value = 0.23; const lg = c.createGain(); lg.gain.value = 320; lfo.connect(lg); lg.connect(bp.frequency);
+    const g = c.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(0.5, c.currentTime + 4);
+    src.connect(bp); bp.connect(g); g.connect(c.destination);
+    src.start(); lfo.start();
+    this.windNodes = { g, src, lfo };
+  }
+  stomp() {
+    if (!this.on || !this.ctx) return;
+    const c = this.ctx, t = c.currentTime + 0.01, o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.35);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.55);
+  }
   /* sound effects play only if music is on */
   chime() {
     if (!this.on || !this.ctx) return;

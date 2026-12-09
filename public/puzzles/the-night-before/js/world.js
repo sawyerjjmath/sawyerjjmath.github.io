@@ -903,6 +903,33 @@ function marketStall(kind) {
   return stall(0, 0, kind === "ornaments" ? C.firB : C.purple, C.snow, [...goods, el("text", { x: 0, y: -16, class: "world-label small", text: kind === "ornaments" ? "BAUBLES" : "GINGERBREAD" })]);
 }
 
+/* the yeti once he has come down to live in town: sitting in the snow with a scarf and a cocoa */
+function townYeti() {
+  const fur = "#f4fbff", fur2 = "#d5e8f3", face = "#9fc3dc";
+  let shag = "M -110 -10 ";
+  for (let i = 0; i <= 20; i++) { const a = Math.PI + (i / 20) * Math.PI, r = i % 2 ? 112 : 100; shag += `L ${Math.cos(a) * r} ${-110 + Math.sin(a) * r * 1.05} `; }
+  shag += "L 112 -10 Q 0 6 -110 -10 Z";
+  return el("g", {}, [
+    shadow(0, 2, 150, 14),
+    el("ellipse", { cx: -56, cy: -10, rx: 40, ry: 22, fill: fur }), el("ellipse", { cx: 56, cy: -10, rx: 40, ry: 22, fill: fur }),
+    P(shag, fur), P("M -90 -60 Q 0 -10 90 -60", "none", { stroke: fur2, "stroke-width": 6 }),
+    el("ellipse", { cx: -64, cy: -8, rx: 22, ry: 12, fill: "#9fb6c8" }), el("ellipse", { cx: 64, cy: -8, rx: 22, ry: 12, fill: "#9fb6c8" }),
+    P("M -26 -196 Q -40 -236 -14 -244 Q -18 -218 -6 -200 Z", "#e7d9b8"), P("M 26 -196 Q 40 -236 14 -244 Q 18 -218 6 -200 Z", "#e7d9b8"),
+    P("M -60 -150 Q -62 -204 0 -206 Q 62 -204 60 -150 Q 54 -104 0 -102 Q -54 -104 -60 -150 Z", face),
+    el("g", { class: "yeti-eyes" }, [el("ellipse", { cx: -26, cy: -166, rx: 8, ry: 10, fill: "#1d2a44" }), el("ellipse", { cx: 26, cy: -166, rx: 8, ry: 10, fill: "#1d2a44" }), el("circle", { cx: -23, cy: -170, r: 3, fill: "#fff" }), el("circle", { cx: 29, cy: -170, r: 3, fill: "#fff" })]),
+    el("ellipse", { cx: 0, cy: -148, rx: 9, ry: 6, fill: "#5f7f99" }),
+    P("M -24 -130 Q 0 -112 24 -130 Q 0 -122 -24 -130 Z", "#3b4d6e"), P("M -14 -127 l 4 7 4 -5 Z M 14 -127 l -4 7 -4 -5 Z", "#fff"),
+    el("circle", { cx: -44, cy: -136, r: 7, fill: "#ffb4c0", opacity: 0.6 }), el("circle", { cx: 44, cy: -136, r: 7, fill: "#ffb4c0", opacity: 0.6 }),
+    P("M -70 -100 Q 0 -80 70 -100 L 70 -86 Q 0 -66 -70 -86 Z", C.red), P("M -50 -96 l 0 14 M -30 -92 l 0 14 M -10 -90 l 0 14 M 10 -90 l 0 14 M 30 -92 l 0 14 M 50 -96 l 0 14", "none", { stroke: "#fff", "stroke-width": 5 }),
+    P("M 36 -88 l 10 50 -18 4 -6 -50 Z", C.red), P("M 30 -60 h 16 M 32 -48 h 16", "none", { stroke: "#fff", "stroke-width": 4 }),
+    el("g", { class: "ty-arm" }, [P("M -92 -90 Q -130 -60 -104 -40 Q -80 -30 -70 -60 Z", fur)]),
+    el("g", {}, [P("M 88 -92 Q 120 -70 96 -50 Q 70 -46 66 -70 Z", fur),
+      el("rect", { x: 84, y: -82, width: 26, height: 30, rx: 4, fill: C.red2 }), el("rect", { x: 84, y: -74, width: 26, height: 5, fill: "#fff" }),
+      P("M 110 -76 q 12 2 0 16", "none", { stroke: C.red2, "stroke-width": 4 }), el("ellipse", { cx: 97, cy: -82, rx: 13, ry: 3, fill: "#6b3a1c" }),
+      el("g", { class: "smoke" }, [el("circle", { cx: 94, cy: -96, r: 5, fill: "#fff", opacity: 0.8 }), el("circle", { cx: 100, cy: -110, r: 7, fill: "#fff", opacity: 0.5 })])])
+  ]);
+}
+
 const at = (x, y, s, kids, extra = {}) => el("g", { transform: `translate(${x} ${y}) scale(${s})`, ...extra }, kids);
 
 export function buildMap({ names, sealed, bells, onOpen, onMusic, story, portrait }) {
@@ -954,15 +981,6 @@ export function buildMap({ names, sealed, bells, onOpen, onMusic, story, portrai
   // everything else, sorted back to front by its baseline
   const items = [];
   for (const [kind, x, y, s] of L.deco) items.push({ y, g: at(x, y, s, [decoBuild(kind, story)]) });
-  for (const [x1, y1, x2, y2] of [[960, 1151, 1078, 1099], [1302, 1099, 1380, 1101], [1380, 1101, 1660, 1111], [820, 895, 1000, 840]]) {
-    const fest = el("g", {});
-    const sag = Math.hypot(x2 - x1, y2 - y1) * 0.12, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + sag * 2;
-    fest.appendChild(P(`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`, "none", { stroke: C.ink, "stroke-width": 1.4, opacity: 0.6 }));
-    const n = Math.round(Math.hypot(x2 - x1, y2 - y1) / 18);
-    for (let i = 1; i < n; i++) { const t = i / n, u = 1 - t; fest.appendChild(el("circle", { cx: u * u * x1 + 2 * u * t * cx + t * t * x2, cy: u * u * y1 + 2 * u * t * cy + t * t * y2 + 4, r: 3.4, fill: [C.red, C.yellow, C.firC, C.blue, C.pink][i % 5], class: "bulb" })); }
-    items.push({ y: Math.max(y1, y2) + 80, g: fest });
-  }
-  items.push({ y: 841, g: at(1000, 841 + 92 * 0.6, 0.6, [lampPost(0, 0)]) });
   const places = {};
   for (const [id, [x, y, s]] of Object.entries(L.places)) {
     const g = el("g", { class: "place", "data-id": id, tabindex: 0, role: "link", "aria-label": names[id] }, [el("g", { class: "lift" }, [at(x, y, s, [PLACE_DRAW[id](0, 0)])])]);
@@ -1145,7 +1163,7 @@ const SPRAWL = {
   bridge: [985, 1005, 0.55]
 };
 
-export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story, phase = "day" }) {
+export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story, phase = "day", afterStorm = false }) {
   const night = phase === "night", dusk = phase === "dusk";
   seed = 23;
   const L = SPRAWL, { W, H } = L;
@@ -1198,7 +1216,7 @@ export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story, phas
   };
   peaks([[-40, 420], [140, 250], [330, 380], [520, 200], [760, 360], [930, 230], [1150, 380], [1340, 180], [1560, 340], [1720, 220], [1900, 330], [2130, 160], [2400, 330], [2500, 300]], "#bfe6f4", "#ffffff");
   land.appendChild(skiResort());
-  land.appendChild(yeti());
+  if (!afterStorm) land.appendChild(yeti());
   peaks([[-40, 560], [200, 400], [420, 520], [620, 430], [860, 560], [1060, 470], [1300, 600], [1560, 470], [1780, 520], [2000, 380], [2160, 452], [2300, 420], [2450, 520]], "#9fd6ec", "#ffffff");
   // the Observatory's ledge on the near peak
   land.appendChild(P("M 2040 470 Q 2140 440 2250 462 L 2240 480 Q 2140 470 2050 488 Z", C.snow));
@@ -1226,11 +1244,27 @@ export function buildSprawl({ names, sealed, bells, onOpen, onMusic, story, phas
   const items = [];
   for (const f of L.forests) items.push(...forest(...f));
   for (const [x, y, s, wall, roof, smoke] of L.houses) items.push({ y, g: smallHouse(x, y, s, wall, roof, smoke) });
-  for (const [kind, x, y, s] of L.deco) items.push({ y, g: el("g", { class: "deco", "data-kind": kind }, [at(x, y, s, [decoBuild(kind, story)])]) });
+  for (const [kind, x, y, s] of L.deco) if (!(afterStorm && kind === "snowman" && x === 1580)) items.push({ y, g: el("g", { class: "deco", "data-kind": kind }, [at(x, y, s, [decoBuild(kind, story)])]) });
   // a few mushroom cottages tucked here and there
   const mush = (x, y, s, cap) => at(x, y, s, [shadow(0, 0, 40, 6), el("rect", { x: -26, y: -40, width: 52, height: 40, rx: 8, fill: "#f1e3c8" }), P("M -40 -34 Q -40 -96 0 -98 Q 40 -96 40 -34 Q 0 -26 -40 -34 Z", cap), el("circle", { cx: -14, cy: -66, r: 5, fill: "#fff" }), el("circle", { cx: 12, cy: -78, r: 5, fill: "#fff" }), el("circle", { cx: 20, cy: -52, r: 5, fill: "#fff" }), P("M 4 0 V -22 Q 10 -28 16 -22 V 0 Z", C.wood3)]);
   [[1560, 640, 0.42, C.red], [1610, 655, 0.44, C.purple], [1365, 660, 0.4, C.teal],  [760, 1060, 0.6, C.pink]].forEach(([x, y, s, c]) => items.push({ y, g: mush(x, y, s, c) }));
   items.push({ y: L.bridge[1], g: at(L.bridge[0], L.bridge[1], L.bridge[2], [bridge(0, 0)]) });
+  for (const [x1, y1, x2, y2] of [[960, 1151, 1078, 1099], [1302, 1099, 1380, 1101], [1380, 1101, 1660, 1111], [820, 895, 1000, 840]]) {
+    const fest = el("g", {});
+    const sag = Math.hypot(x2 - x1, y2 - y1) * 0.12, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + sag * 2;
+    fest.appendChild(P(`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`, "none", { stroke: C.ink, "stroke-width": 1.4, opacity: 0.6 }));
+    const n = Math.round(Math.hypot(x2 - x1, y2 - y1) / 18);
+    for (let i = 1; i < n; i++) { const t = i / n, u = 1 - t; fest.appendChild(el("circle", { cx: u * u * x1 + 2 * u * t * cx + t * t * x2, cy: u * u * y1 + 2 * u * t * cy + t * t * y2 + 4, r: 3.4, fill: [C.red, C.yellow, C.firC, C.blue, C.pink][i % 5], class: "bulb" })); }
+    items.push({ y: Math.max(y1, y2) + 80, g: fest });
+  }
+  items.push({ y: 841, g: at(1000, 841 + 92 * 0.6, 0.6, [lampPost(0, 0)]) });
+  if (afterStorm) {
+    // drifts left behind by the blizzard, and the yeti, who has moved into town
+    for (const [x, y, w, h] of [[880, 1016, 46, 20], [1160, 1086, 44, 18], [1300, 1106, 50, 22], [1620, 1126, 52, 22], [800, 1126, 46, 20], [2140, 1086, 48, 20], [360, 826, 36, 16], [560, 1238, 70, 26], [1745, 1238, 64, 24], [2060, 1000, 40, 18], [220, 1200, 60, 22], [1460, 1068, 40, 16], [700, 838, 36, 14], [2330, 990, 40, 16]]) {
+      items.push({ y: y + 1, g: el("g", {}, [P(`M ${x - w} ${y} Q ${x - w * 0.7} ${y - h} ${x - w * 0.1} ${y - h * 1.15} Q ${x + w * 0.5} ${y - h * 1.1} ${x + w} ${y} Z`, "#ffffff"), P(`M ${x - w} ${y} Q ${x} ${y + 6} ${x + w} ${y}`, "none", { stroke: C.snow2, "stroke-width": 3 })]) });
+    }
+    items.push({ y: 1300, g: at(1575, 1304, 0.8, [townYeti()], { class: "town-yeti", role: "img", "aria-label": "The yeti, enjoying a cocoa" }) });
+  }
   const places = {};
   for (const [id, [x, y, s]] of Object.entries(L.places)) {
     const g = el("g", { class: "place", "data-id": id, tabindex: 0, role: "link", "aria-label": names[id] }, [el("g", { class: "lift" }, [at(x, y, s, [PLACE_DRAW[id](0, 0)])])]);

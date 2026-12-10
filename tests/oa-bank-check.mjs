@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const dir = new URL('../public/optiver-oa/', import.meta.url);
+const dir = new URL('../public/quant-reasoning/', import.meta.url);
 const app = readFileSync(new URL('app.js', dir), 'utf8');
 const helpers = app.slice(app.indexOf('function rng'), app.indexOf('const BANK'));
 const ctx = {window: {}, localStorage: {getItem: () => null, setItem() {}}, document: {}};

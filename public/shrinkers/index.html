@@ -140,9 +140,19 @@
   .steps .fill { position: absolute; left: 12.5%; top: 50%; height: 2px; transform: translateY(-50%); background: var(--st3); }
   .steps i { justify-self: center; position: relative; z-index: 1; width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 1.5px solid #d6cbb9; box-sizing: border-box; }
   .steps i.on { border-color: transparent; }
-  .steps i.s1.on { background: var(--st1); } .steps i.s2.on { background: var(--st2); }
-  .steps i.s3.on { background: var(--st3); } .steps i.s4.on { background: var(--st4); }
-  .steps i.mine::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid var(--accent); }
+  .steps i.on:nth-of-type(1) { background: var(--st1); } .steps i.on:nth-of-type(2) { background: var(--st2); }
+  .steps i.on:nth-of-type(3) { background: var(--st3); } .steps i.on:nth-of-type(4) { background: var(--st4); }
+  .steps .fill { background: linear-gradient(90deg, var(--st1), var(--st2) 33%, var(--st3) 67%, var(--st4)) 0 0 / var(--bs, 100%) 100% no-repeat !important; }
+  .stage-lab { display: block; text-align: center; font-size: 0.76em; color: var(--soft); margin-top: 3px; line-height: 1.3; }
+  .key { margin: 0 0 18px; padding: 12px 16px; background: var(--box); border: 1px solid var(--box-edge); border-radius: 5px; font-size: 0.86em; color: #4a443c; }
+  .key h4 { margin: 0 0 8px; font-weight: normal; color: var(--head); font-size: 1.02em; }
+  .key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 5px 0; }
+  .key-row > b { font-weight: normal; color: var(--strong); min-width: 7.5em; }
+  .key-it { display: inline-flex; align-items: center; gap: 6px; }
+  .key-it svg { width: 24px; height: 24px; }
+  .key .steps { width: 120px; display: inline-grid; height: 16px; }
+  .key .steps i { width: 11px; height: 11px; }
+  .key .r-tag { margin-left: 0; }
   .steps.none::before { display: none; }
   .steps.none span { grid-column: 1 / -1; text-align: center; font-size: 0.78em; color: var(--faint); font-style: italic; }
 
@@ -160,7 +170,8 @@
   .r-icons .ic { position: relative; display: block; width: 28px; height: 28px; border-radius: 50%; transition: transform 0.15s; }
   .r-icons .ic:hover { transform: scale(1.18); }
   .r-icons .ic svg { width: 28px; height: 28px; display: block; }
-  .r-icons .ic b { position: absolute; right: -1px; bottom: -1px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); border: 1.5px solid var(--card); }
+  .r-icons .ic b { position: absolute; right: -5px; bottom: -3px; font-weight: normal; font-size: 9px; line-height: 13px; min-width: 13px; padding: 0 2px; box-sizing: border-box; text-align: center; border-radius: 7px; background: var(--head); color: #fff; border: 1px solid var(--card); letter-spacing: 0.2px; }
+  .r-icons { column-gap: 7px; }
   .known li.k-classified::before { background: var(--st4); }
   .known li.k-numerical::before { background: none; border: 1px dashed var(--st3); box-sizing: border-box; }
   .known li.k-theorem::before { border-radius: 1px; background: var(--f-ink); }
@@ -755,7 +766,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
 
   /* ---------- the board: one row per part of the problem ----------
      stage: 1 examples known, 2 existence proved, 3 classified under extra assumptions, 4 classified.
-     mine: stages this series contributed to (ringed on the track). */
+     mine: stages this series contributed to (informational only). */
   const STAGES = ['Examples known', 'Existence proved', 'Partly classified (with extra assumptions)', 'Fully classified'];
   const GROUPS = [
     { title: 'Curves in the plane', rows: ['curves'] },
@@ -810,12 +821,11 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   const icon = (() => {
   const INK = '#3a342d', S1 = '#b3936e', S2 = '#7d5436', S0 = '#d0c0a8';
   const ring = (st) => {
-    const base = { classified: [S2, 0.16, ''], proved: [S1, 0.13, ''], ca: [S1, 0.13, ''], numerical: [S1, 0.06, '3 3'], open: ['#a3978a', 0, '3 3'], theorem: [INK, 0.06, ''] }[st] || [S1, 0.1, ''];
+    const base = { classified: [S2, 0.13, ''], proved: [S2, 0.13, ''], ca: [S2, 0.13, ''], numerical: ['#a3978a', 0, '3 3'], open: ['#a3978a', 0, '3 3'], theorem: [INK, 0.06, ''] }[st] || [S2, 0.13, ''];
     const [c, op, dash] = base;
     let s = st === 'theorem'
       ? `<rect x="3" y="3" width="42" height="42" rx="6" fill="${c}" fill-opacity="${op}" stroke="${c}" stroke-width="1.1"/>`
-      : `<circle cx="24" cy="24" r="21.5" fill="${c}" fill-opacity="${op}" stroke="${c}" stroke-width="${st === 'classified' ? 1.6 : 1.1}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
-    if (st === 'ca') s += `<path d="M40 5 l4 4 l-4 4 l-4 -4 z" fill="${S2}"/>`;
+      : `<circle cx="24" cy="24" r="21.5" fill="${c}" fill-opacity="${op}" stroke="${c}" stroke-width="1.2" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
     return s;
   };
   const P = (pts) => 'M' + pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L') + ' Z';
@@ -859,9 +869,9 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   const steps = (row) => {
     if (!row.stage) return `<div class="steps none" aria-label="general theory"><span>general theory</span></div>`;
     const w = row.stage > 1 ? `width:${(row.stage - 1) * 25}%` : 'width:0';
-    let s = `<div class="steps" role="img" aria-label="Stage ${row.stage} of 4: ${STAGES[row.stage - 1]}"><span class="fill" style="${w}"></span>`;
-    for (let k = 1; k <= 4; k++) s += `<i class="s${k}${k <= row.stage ? ' on' : ''}${(row.mine || []).includes(k) ? ' mine' : ''}" title="${STAGES[k - 1]}"></i>`;
-    return s + `</div>`;
+    let s = `<div><div class="steps" style="--c:var(--st${row.stage})" role="img" aria-label="Stage ${row.stage} of 4: ${STAGES[row.stage - 1]}"><span class="fill" style="${w};--bs:${row.stage > 1 ? 300 / (row.stage - 1) : 100}%"></span>`;
+    for (let k = 1; k <= 4; k++) s += `<i class="${k <= row.stage ? 'on' : ''}" title="${STAGES[k - 1]}"></i>`;
+    return s + `</div><span class="stage-lab">${['Examples known', 'Existence proved', 'Partly classified', 'Fully classified'][row.stage - 1]}</span></div>`;
   };
 
   // scoreboard
@@ -872,17 +882,25 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   document.getElementById('score').innerHTML =
     `<div class="score-bar" role="img" aria-label="${cnt[3]} of ${n} parts fully classified">` + order.map(i => cnt[i] ? `<span style="flex:${cnt[i]};background:${COLS[i]}"></span>` : '').join('') + `</div>` +
     `<div class="score-legend">` + order.map(i => `<span><span class="sw" style="background:${COLS[i]}"></span><b>${cnt[i]}</b>${STAGES[i].toLowerCase()}</span>`).join('') + `</div>` +
-    `<p class="score-note">The problem split into ${n} parts, each shown at the furthest stage it has reached: examples known → existence proved → partly classified (with extra assumptions) → fully classified. A ring around a stage marks where this series of papers contributed. The small icons under each part are its known shrinkers, theorems and open questions; a dot marks one from this series. Click a row, or an icon, for the details and references.</p>`;
+    `<p class="score-note">The problem splits into ${n} parts. Each row below is one part, filled in up to the furthest stage it has reached.</p>`;
 
   // rows
-  let h = `<div class="board-head"><span>Part of the problem</span><span class="steps-h">${['Examples', 'Existence', 'Partial', 'Complete'].map(s => `<span>${s}</span>`).join('')}</span><span>Where it stands</span></div>`;
+  const dots = (k) => `<span class="steps" style="--c:var(--st${k})"><span class="fill" style="width:${(k - 1) * 25}%;--bs:${k > 1 ? 300 / (k - 1) : 100}%"></span>${[1, 2, 3, 4].map(j => `<i class="${j <= k ? 'on' : ''}"></i>`).join('')}</span>`;
+  const ki = (st, ic, lab, mine) => `<span class="key-it"><svg viewBox="0 0 48 48" aria-hidden="true">${icon({ status: st, icon: ic }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>${lab}</span>`;
+  let h = `<div class="key"><h4>How to read the board</h4>` +
+    `<div class="key-row"><b>Progress track</b><span class="key-it">${dots(3)}</span><span>Four stages, left to right: examples known → existence proved → partly classified → fully classified. Filled dots are the stages reached, each in its stage’s colour (the same colours as the bar above); the label under the track names the current one.</span></div>` +
+    `<div class="key-row"><b>Paper tag</b><span class="key-it"><span class="r-tag">D·E</span></span><span>This series of papers (A–E) added new results to this part.</span></div>` +
+    `<div class="key-row"><b>Icons</b>` + ki('proved', 'circle', 'solid circle: proved') + ki('numerical', 'circle', 'dashed circle: not proved (numerical only)') + ki('open', 'question', 'open question') + ki('theorem', 'theorem', 'general theorem') +
+    `<span class="key-it"><span class="r-tag" style="font-size:0.72em">E</span>letter: from Paper E of this series</span></div>` +
+    `<div class="key-row"><b></b><span>Each icon is one known shrinker, family, theorem or open question in that part. Click a row or an icon for details and references.</span></div></div>`;
+  h += `<div class="board-head"><span>Part of the problem</span><span class="steps-h">${['Examples', 'Existence', 'Partial', 'Complete'].map(s => `<span>${s}</span>`).join('')}</span><span>Where it stands</span></div>`;
   for (const g of GROUPS) {
     h += `<div class="group-h">${g.title}</div>`;
     for (const id of g.rows) {
       const r = ROWS[id];
       const tag = r.series ? `<span class="r-tag" title="new results in Paper${r.series.length > 1 ? 's' : ''} ${r.series.split('').join(' and ')}">${r.series.split('').join('·')}</span>` : '';
       const items = ENTRIES[id].map(eid => N.find(x => x.id === eid)).filter(Boolean);
-      const strip = `<span class="r-icons">` + items.map(x => `<span class="ic" data-entry="${x.id}" title="${plain(x.name)}: ${STLAB[x.status]}">${icon(x)}${x.series ? '<b></b>' : ''}</span>`).join('') + `</span>`;
+      const strip = `<span class="r-icons">` + items.map(x => `<span class="ic" data-entry="${x.id}" title="${plain(x.name)}: ${STLAB[x.status]}">${icon(x)}${x.series ? `<b>${x.series.split('').join('')}</b>` : ''}</span>`).join('') + `</span>`;
       h += `<details class="row" id="row-${id}"><summary><span class="r-title">${r.title}${tag}<span class="r-sub">${r.sub}</span>${strip}</span>${steps(r)}<span class="r-now">${r.now}</span></summary><div class="row-body">`;
       const known = items.filter(x => x.status !== 'open'), open = items.filter(x => x.status === 'open' || x.open);
       h += `<div><h5>What is known</h5><ul class="known">` + known.map(x => `<li class="k-${x.status}" id="e-${x.id}">${icon(x)}<b>${x.name}</b><span class="tag${x.series ? ' mine' : ''}">${TAG[x.status]}${x.series ? ' · Paper ' + x.series.split('').join(', ') : ''}</span><br>${x.known || ''}${x.facts && x.facts.Entropy ? ` Entropy ${x.facts.Entropy}.` : ''}<span class="refs">${(x.refs || []).map(refLink).filter(Boolean).join(' · ')}</span></li>`).join('') + `</ul></div>`;

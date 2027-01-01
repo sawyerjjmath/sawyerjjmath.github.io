@@ -258,8 +258,8 @@
 
 
   <section id="papers">
-    <h2>The series: five papers</h2>
-    <p class="intro">The contributions marked A to E on the progress board come from these papers. Papers A and B have been submitted to arXiv, with code and data on Zenodo; C, D and E are in preparation. arXiv links will appear here once the papers are announced. Open a paper to see its main results. Paper E builds on Paper D; the others can be read on their own.</p>
+    <h2>The series: seven papers</h2>
+    <p class="intro">The contributions marked A to G on the progress board come from these papers. Papers A and B have been submitted to arXiv, with code and data on Zenodo; C, D, E, F and G are in preparation. Paper F constructs closed shrinkers that are sphere bundles over focal submanifolds, and Paper G proves that two Platonic shrinkers, of genus five and eleven, are compact. arXiv links will appear here once the papers are announced. Open a paper to see its main results. Paper E builds on Paper D, Paper F extends Paper A and Paper G extends Paper B; the others can be read on their own.</p>
 
     <details class="paper" id="paper-A">
       <summary>
@@ -319,24 +319,29 @@
 
     <details class="paper" id="paper-C">
       <summary>
-        <span class="pletter">C</span><span class="ptitle">Uniqueness of the round \(S^3\) among \(O(2)\times O(2)\)-invariant embedded self-shrinkers</span>
+        <span class="pletter">C</span><span class="ptitle">Embedded \(O(p)\times O(q)\)-invariant self-shrinkers: uniqueness of the round sphere for \(p,q\in\{2,3\}\) and \(p=q=4\), and nonexistence of \(S^2\times S^1\)</span>
         <span class="pmeta">Preprint in preparation · computer-assisted · with code and data</span>
       </summary>
       <div class="pbody">
         <div class="abstract">
           Is the round sphere the only embedded shrinking sphere? In \(\mathbb R^3\) this is Brendle’s theorem; in higher
-          dimensions it is open. Paper C answers it within the class of \(O(2)\times O(2)\)-invariant hypersurfaces
-          of \(\mathbb R^4\). There the problem becomes one about geodesic arcs in a quadrant, and the proof combines a
-          barrier principle, four asymptotic regimes, and rigorous integration on the remaining compact ranges.
+          dimensions it is open. Paper C answers it for hypersurfaces invariant under \(O(p)\times O(q)\) in four cases,
+          \((p,q)=(2,2),(2,3),(3,3)\) and \((4,4)\). There the problem becomes one about geodesic arcs in a quadrant, and the
+          proof combines a barrier principle for embedded arcs, asymptotic arguments near the invariant cylinders, near the round
+          sphere, far from the origin and near the minimal cone, and rigorous integration on the remaining compact ranges. The
+          cone is unstable in the first three cases and stable for \((4,4)\), and the two situations need different arguments.
+          Paper C also rules out the topology \(S^2\times S^1\) for \(O(2)\times O(2)\).
         </div>
-        <div class="statement"><span class="label">Theorem C.1.</span> <span class="body">Let \(\Sigma\subset\mathbb R^4\) be a smooth
-          embedded self-shrinker that is diffeomorphic to \(S^3\) and invariant under \(O(2)\times O(2)\). Then \(\Sigma\) is the
-          round sphere of radius \(\sqrt6\) centred at the origin.</span> <span class="ca">Computer-assisted.</span></div>
-        <div class="statement"><span class="label">Partial results.</span> <span class="body">For \(O(p)\times O(q)\) with
-          \(p,q\ge2\) and \(p+q\le6\), no embedded invariant shrinking sphere has a profile that leaves the axis
-          within \(6\cdot10^{-6}\) (in one case \(1.2\cdot10^{-5}\)) of the height of the invariant cylinder, other than at that height itself. For example, an embedded
-          \(O(3)\times O(3)\)-invariant shrinking \(S^5\subset\mathbb R^6\) meets one of the two fixed \(3\)-planes in a sphere of
-          radius greater than \(3.1\).</span></div>
+        <div class="statement"><span class="label">Theorem C.1.</span> <span class="body">Let \((p,q)\) be one of \((2,2)\), \((2,3)\),
+          \((3,3)\), \((4,4)\), and \(n=p+q-1\). Let \(\Sigma\subset\mathbb R^{n+1}\) be a smooth embedded self-shrinker that is
+          diffeomorphic to \(S^n\) and invariant under \(O(p)\times O(q)\). Then \(\Sigma\) is the round sphere of radius
+          \(\sqrt{2n}\) centred at the origin.</span> <span class="ca">Computer-assisted. Theorem A of the paper.</span></div>
+        <div class="statement"><span class="label">Theorem C.2.</span> <span class="body">No closed embedded self-shrinker in
+          \(\mathbb R^4\) that is invariant under \(O(2)\times O(2)\) is diffeomorphic to \(S^2\times S^1\). So a closed, connected,
+          embedded \(O(2)\times O(2)\)-invariant self-shrinker in \(\mathbb R^4\) is either the round sphere of radius \(\sqrt6\) or
+          diffeomorphic to \(T^3\), the topology of McGrath’s example.</span> <span class="ca">Computer-assisted. Theorem B of the paper.</span></div>
+        <p>Whether McGrath’s shrinker is the only embedded invariant \(T^3\) is open, and so is uniqueness of the sphere for the
+          other families with \(p,q\ge2\), starting with \((2,4)\).</p>
       </div>
     </details>
 
@@ -392,8 +397,73 @@
         <div class="statement"><span class="label">The fourth entropy value.</span> <span class="body">There is a properly embedded
           genus-one shrinker \(\Theta\subset\mathbb R^3\) with \(\lambda(\Theta)\le1.7143811\). Hence the fourth-lowest entropy of a
           self-shrinker in \(\mathbb R^3\) is at most \(1.7143811\).</span> <span class="ca">Computer-assisted sweepout.</span></div>
-        <p>Paper E also proves that families of symmetric tori keep their symmetry group, and that unbounded families of
+        <p>Paper E also proves that families of symmetric tori keep their symmetry group, that every bounded one-dimensional
+          family of Angenent-like tori is a union of closed curves, and that unbounded families of
           Angenent-like tori degenerate to noncompact shrinkers with \(p\) or \(2p\) cylindrical ends.</p>
+      </div>
+    </details>
+
+    <details class="paper" id="paper-F">
+      <summary>
+        <span class="pletter">F</span><span class="ptitle">Closed self-shrinkers that are sphere bundles over focal submanifolds of isoparametric hypersurfaces</span>
+        <span class="pmeta">Preprint in preparation · computer-assisted · with code and data · extends Paper A</span>
+      </summary>
+      <div class="pbody">
+        <div class="abstract">
+          Shrinkers built from the parallel hypersurfaces of an isoparametric hypersurface \(M\subset S^{N-1}\) correspond to
+          geodesics of a conformal metric on a sector. Paper A used closed geodesics, which give shrinkers \(S^1\times M\). Paper F
+          uses arcs that leave the boundary ray belonging to a focal submanifold \(M_+\) orthogonally and return to it
+          orthogonally. It proves, with computer assistance, that such arcs exist in five classes, and by hand that each closes up
+          smoothly over two dilates of \(M_+\). The result is a closed embedded shrinker that is a sphere bundle over \(M_+\).
+          Uniqueness, nondegeneracy and the Morse index of these shrinkers are not addressed.
+        </div>
+        <div class="statement"><span class="label">Theorem F.1.</span> <span class="body">Let \((g;m_1,m_2)\) be one of \((4;1,2)\),
+          \((4;1,3)\), \((4;1,4)\), \((4;2,3)\), \((6;1,1)\), and let \(M\subset S^{N-1}\) be any isoparametric hypersurface with these
+          data, homogeneous or not. Then there is a closed, embedded, real-analytic self-shrinker \(\Sigma\subset\mathbb R^N\)
+          diffeomorphic to the sphere bundle \(S(\nu_+\oplus\mathbb R)\), where \(\nu_+\) is the normal bundle of the focal
+          submanifold \(M_+\) in the sphere. Its profile is a convex arc, and its entropy is enclosed in a certified
+          interval.</span> <span class="ca">Computer-assisted (the profile arcs and the entropies); the closing-up and the topology
+          are proved by hand.</span></div>
+        <div class="statement"><span class="label">Theorem F.2.</span> <span class="body">For the homogeneous models these shrinkers
+          are \(S^2\times S^2\times S^3\subset\mathbb R^8\), \(S^2\times V_2(\mathbb R^5)\subset\mathbb R^{10}\),
+          \(S^2\times V_2(\mathbb R^6)\subset\mathbb R^{12}\), \(S^3\times SU(3)\subset\mathbb R^{12}\), and two \(S^2\)-bundles in
+          \(\mathbb R^8\) over the two focal submanifolds of the homogeneous hypersurface with \(g=6\). The four with \(g=4\) are
+          simply connected and are not homotopy spheres.</span></div>
+        <p>Paper A had found these arcs numerically. Firester and Tsiamis realise the same sphere bundles as embedded minimal
+          hypersurfaces of spheres; Paper F realises them as shrinkers in Euclidean space.</p>
+      </div>
+    </details>
+
+    <details class="paper" id="paper-G">
+      <summary>
+        <span class="pletter">G</span><span class="ptitle">Compact embedded Platonic self-shrinkers of genus five and eleven</span>
+        <span class="pmeta">Preprint in preparation · computer-assisted · with code and data · extends Paper B</span>
+      </summary>
+      <div class="pbody">
+        <div class="abstract">
+          Embedded shrinkers of genus five and eleven with the symmetries of the cube and of the dodecahedron were constructed by
+          Ketover with equivariant min-max, and by Hoffman, Martín and White as blow-ups of flows of compact surfaces; whether any
+          of them is compact was left open. Paper G proves, by the method of Paper B, that compact ones exist. It also proves that
+          these two surfaces and the genus-three shrinker of Paper B are nondegenerate, computes their Morse indices, and bounds the
+          Gaussian area of an explicit genus-five sweepout.
+        </div>
+        <div class="statement"><span class="label">Theorem G.1.</span> <span class="body">There is a smooth, closed, embedded
+          self-shrinker \(\Sigma\subset\mathbb R^3\) of genus \(5\), invariant under the full octahedral group \(O_h\). It is a normal
+          graph of size below \(2.7\cdot10^{-6}\) over an explicit model surface, and
+          \(2.6211\le\lambda(\Sigma)\le2.6416\).</span> <span class="ca">Computer-assisted.</span></div>
+        <div class="statement"><span class="label">Theorem G.2.</span> <span class="body">There is a smooth, closed, embedded
+          self-shrinker \(\Sigma\subset\mathbb R^3\) of genus \(11\), invariant under the full icosahedral group \(I_h\). It is a
+          normal graph of size below \(2.6\cdot10^{-8}\) over an explicit model surface, and
+          \(2.8574\le\lambda(\Sigma)\le2.8910\).</span> <span class="ca">Computer-assisted.</span></div>
+        <div class="statement"><span class="label">Theorem G.3.</span> <span class="body">The genus-three shrinker of Paper B and the
+          shrinkers of Theorems G.1 and G.2 are nondegenerate: every Jacobi field is a rotation field. Their Morse indices are
+          \(16\), \(19\) and \(37\), counting the mean curvature and the translations, and each is isolated modulo
+          rotations.</span> <span class="ca">Computer-assisted.</span></div>
+        <div class="statement"><span class="label">A conditional entropy bound.</span> <span class="body">There is an explicit
+          \(O_h\)-equivariant two-parameter sweepout by embedded genus-five surfaces whose Gaussian area is at most \(2.633422\).
+          Under three stated hypotheses on Ketover’s min-max theory, this gives an octahedral genus-five shrinker with Gaussian
+          area at most \(2.633422\). It is not claimed that this shrinker is Ketover’s or that it is compact.</span>
+          <span class="ca">Computer-assisted sweepout; the min-max step is conditional.</span></div>
       </div>
     </details>
   </section>
@@ -403,7 +473,7 @@
 
   <footer>
     <a href="/">Back to the main page</a>
-    <span>Last updated December 2026</span>
+    <span>Last updated January 2027</span>
   </footer>
 </div>
 
@@ -543,7 +613,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     DK: ['G. Drugan, S. J. Kleene', 'Immersed self-shrinkers', 'Trans. Amer. Math. Soc. 369 (2017)', 'https://doi.org/10.1090/tran/6907'],
     Pal: ['S. Palasek', 'A shrinking torus without rotational symmetry', 'arXiv:2611.41789', 'https://arxiv.org/abs/2611.41789'],
     CS: ['A. C.-P. Chu, A. Sun', 'Genus-one singularities in mean curvature flow', 'Geom. Topol. 29 (2025)', 'https://doi.org/10.2140/gt.2025.29.4299'],
-    BNS: ['R. Buzano, H. T. Nguyen, M. B. Schulz', 'Noncompact self-shrinkers for mean curvature flow with arbitrary genus', 'J. Reine Angew. Math. 818 (2025)', 'https://doi.org/10.1515/crelle-2024-0073'],
+    BNS: ['R. Buzano, H. T. Nguyen, M. B. Schulz', 'Noncompact self-shrinkers for mean curvature flow with arbitrary genus', 'J. Reine Angew. Math.; arXiv:2110.06027', 'https://doi.org/10.1515/crelle-2024-0073'],
     K16: ['D. Ketover', 'Self-shrinking Platonic solids', 'arXiv:1602.07271', 'https://arxiv.org/abs/1602.07271'],
     K24: ['D. Ketover', 'Self-shrinkers whose asymptotic cones fatten', 'arXiv:2407.01240', 'https://arxiv.org/abs/2407.01240'],
     HMW: ['D. Hoffman, F. Martín, B. White', 'Generating shrinkers by mean curvature flow', 'Math. Ann. 396 (2026)', 'https://doi.org/10.1007/s00208-026-03546-x'],
@@ -558,11 +628,16 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     SZ: ['A. Sun, J. J. Zhu', 'Rigidity and Łojasiewicz inequalities for Clifford self-shrinkers', 'arXiv:2011.01636', 'https://arxiv.org/abs/2011.01636'],
     ELS: ['C. G. Evans, J. D. Lotay, F. Schulze', 'Remarks on the self-shrinking Clifford torus', 'J. Reine Angew. Math. 765 (2020)', 'https://doi.org/10.1515/crelle-2019-0015'],
     CHW: ['Q.-M. Cheng, H. Hori, G. Wei', 'Complete Lagrangian self-shrinkers in R⁴', 'Math. Z. 301 (2022)'],
-    A: ['Paper A of this series', 'Closed self-shrinkers from isoparametric hypersurfaces', 'submitted to arXiv', '#paper-A'],
+    FT: ['B. Firester, R. Tsiamis', 'Topology of minimal surfaces in the sphere from capillarity', 'arXiv:2604.04928', 'https://arxiv.org/abs/2604.04928'],
+    Ilm: ['T. Ilmanen', 'Lectures on mean curvature flow and related equations', 'ICTP lecture notes (1995), arXiv:2601.21952', 'https://arxiv.org/abs/2601.21952'],
+    Has: ['R. Haslhofer', 'Mean curvature flow through singularities', 'arXiv:2510.01355', 'https://arxiv.org/abs/2510.01355'],
+    A:['Paper A of this series', 'Closed self-shrinkers from isoparametric hypersurfaces', 'submitted to arXiv', '#paper-A'],
     B: ['Paper B of this series', 'A compact embedded genus-three self-shrinker with tetrahedral symmetry', 'submitted to arXiv', '#paper-B'],
-    C: ['Paper C of this series', 'Uniqueness of the round S³ among O(2)×O(2)-invariant embedded self-shrinkers', 'in preparation', '#paper-C'],
+    C: ['Paper C of this series', 'Embedded O(p)×O(q)-invariant self-shrinkers: uniqueness of the round sphere for p,q ∈ {2,3} and p=q=4, and nonexistence of S²×S¹', 'in preparation', '#paper-C'],
     D: ['Paper D of this series', 'Ends, degenerations and low entropy for self-shrinkers in R³', 'in preparation', '#paper-D'],
     E: ['Paper E of this series', 'Rigidity of genus-one self-shrinkers', 'in preparation', '#paper-E'],
+    F: ['Paper F of this series', 'Closed self-shrinkers that are sphere bundles over focal submanifolds of isoparametric hypersurfaces', 'in preparation', '#paper-F'],
+    G: ['Paper G of this series', 'Compact embedded Platonic self-shrinkers of genus five and eleven', 'in preparation', '#paper-G'],
   };
 
   /* ---------- shrinkers, families, theorems and open questions ----------
@@ -629,11 +704,11 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       refs: ['Pal', 'D', 'E'] },
 
     // R^3, genus 2 and 3
-    { id: 'tet', t: 'g23', icon: 'genus3', name: 'Tetrahedral genus three', status: 'ca', series: 'B',
+    { id: 'tet', t: 'g23', icon: 'genus3', name: 'Tetrahedral genus three', status: 'ca', series: 'BG',
       facts: { Topology: 'genus 3, compact', Symmetry: '\\(T_d\\), order 24', Entropy: '\\([2.3672,\\,2.3948]\\)' },
-      known: 'Paper B proves, with computer assistance, that a compact embedded genus-three shrinker with full tetrahedral symmetry exists. Its symmetry type and topology were known from Ketover’s and Hoffman–Martín–White’s constructions, which do not decide compactness.',
+      known: 'Paper B proves, with computer assistance, that a compact embedded genus-three shrinker with full tetrahedral symmetry exists. Its symmetry type and topology were known from Ketover’s and Hoffman–Martín–White’s constructions, which do not decide compactness. Paper G proves that it is nondegenerate, with Morse index 16.',
       open: 'Is it Ketover’s surface, or Hoffman–Martín–White’s? Paper B shows that either one equals it if it is close enough to the model.',
-      refs: ['B', 'K16', 'HMW', 'Ch'] },
+      refs: ['B', 'G', 'K16', 'HMW', 'Ch'] },
     { id: 'ket3', t: 'g23', icon: 'genus3', name: 'Ketover; Hoffman–Martín–White', status: 'proved',
       facts: { Topology: 'genus 3', Symmetry: 'tetrahedral' },
       known: 'Ketover constructs a genus-three shrinker with tetrahedral symmetry by equivariant min-max. Hoffman, Martín and White obtain one as a blow-up of mean curvature flow of a compact surface. Neither construction decides compactness.',
@@ -646,8 +721,13 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     // R^3, higher genus
     { id: 'platonic', t: 'gh', icon: 'platonic', name: 'Platonic shrinkers', status: 'proved',
       facts: { Topology: 'higher genus', Symmetry: 'octahedral, icosahedral' },
-      known: 'Ketover’s equivariant min-max gives octahedral and icosahedral analogues of the tetrahedral shrinker, of higher genus. Chopp had found surfaces like these numerically. Their compactness is not known.',
-      refs: ['K16', 'Ch'] },
+      known: 'Ketover’s equivariant min-max gives octahedral and icosahedral analogues of the tetrahedral shrinker, of higher genus; Hoffman, Martín and White obtain shrinkers of genus five and eleven with these symmetries as blow-ups of flows. Chopp had found surfaces like these numerically. Compactness of a genus-five and a genus-eleven member is proved in Paper G; for the others it is not known.',
+      refs: ['K16', 'HMW', 'Ch', 'G'] },
+    { id: 'platG', t: 'gh', icon: 'platonic', name: 'Octahedral genus five, icosahedral genus eleven', status: 'ca', series: 'G',
+      facts: { Topology: 'genus 5 and 11, compact', Symmetry: '\\(O_h\\), \\(I_h\\)', Entropy: '\\([2.6211,\\,2.6416]\\) and \\([2.8574,\\,2.8910]\\)' },
+      known: 'Paper G proves, with computer assistance, that there are compact embedded shrinkers of genus five with full octahedral symmetry and of genus eleven with full icosahedral symmetry. Both are nondegenerate, with Morse indices 19 and 37. Their symmetry types and topologies were known from Ketover’s and Hoffman–Martín–White’s constructions, which do not decide compactness.',
+      open: 'Are they Ketover’s surfaces, or Hoffman–Martín–White’s? Are the Platonic shrinkers of other genera compact?',
+      refs: ['G', 'K16', 'HMW'] },
     { id: 'moller', t: 'gh', icon: 'glued', name: 'Sphere and torus glued', status: 'proved',
       facts: { Topology: 'compact, high even genus' },
       known: 'Møller desingularizes the union of the sphere and the Angenent torus, giving closed embedded shrinkers of high even genus.',
@@ -675,7 +755,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       refs: ['Wa', 'W14', 'W16', 'D'] },
     { id: 'compact', t: 'r3', icon: 'converge', name: 'Compactness', status: 'theorem', series: 'D',
       known: 'Colding–Minicozzi: shrinkers of bounded genus and area growth are smoothly compact. Sun–Wang: shrinkers of fixed genus are compact. Paper D bounds the entropy by the genus, so no area hypothesis is needed. It also shows that compact shrinkers whose diameters blow up converge to shrinkers with cylindrical ends carrying a non-rotational Jacobi field.',
-      open: 'Are there finitely many compact shrinkers of each genus? Paper D reduces this to a nondegeneracy question.',
+      open: 'Nondegeneracy and finiteness per genus: does every noncompact shrinker of genus \\(g\\) all of whose ends are cylindrical have only rotations as Jacobi fields? By Paper D, a positive answer bounds the diameter of compact shrinkers of genus \\(g\\), and finiteness then reduces to ruling out analytic families. Are there finitely many compact shrinkers of each genus?',
       refs: ['CMc', 'SW', 'D'] },
     { id: 'lowent', t: 'r3', icon: 'entropy', name: 'Lowest entropies', status: 'theorem', series: 'E',
       known: 'The plane, the sphere and the cylinder have the three lowest entropies, and there is a gap above them (Bernstein–Wang). The fourth-lowest entropy \\(\\lambda_4\\) is at most \\(1.7143811\\) (Paper E).',
@@ -684,6 +764,10 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     { id: 'below2', t: 'r3', icon: 'two', name: 'Below entropy two', status: 'theorem', series: 'D',
       known: 'Paper D proves the following below entropy two. Shrinkers have finite topology, and genus is bounded by the entropy. Closed shrinkers have uniformly bounded index. Entropy values accumulate only at shrinkers with a cylindrical end. Symmetry of large order forces a plane, sphere, cylinder or the Angenent torus.',
       refs: ['D'] },
+    { id: 'nocyl', t: 'r3', icon: 'question', name: 'No-cylinder conjecture', status: 'open',
+      known: 'Conjectured by Ilmanen in his 1995 lectures, and listed by Haslhofer as an open problem.',
+      open: 'No-cylinder conjecture: is the round cylinder the only complete embedded shrinker in \\(\\mathbb R^3\\) with a cylindrical end?',
+      refs: ['Ilm', 'Has'] },
     { id: 'r3open', t: 'r3', icon: 'question', name: 'The full classification', status: 'open',
       known: 'The tools above reduce many questions to understanding shrinkers with cylindrical ends and their Jacobi fields.',
       open: 'Classify all embedded shrinkers of each genus, or at least those below a given entropy.',
@@ -694,16 +778,17 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       facts: { Topology: '\\(S^n\\)', Radius: '\\(\\sqrt{2n}\\)' },
       known: 'Huisken: a closed mean-convex shrinker is the round sphere. Kleene–Møller: among shrinkers of revolution, the only sphere is the round one.',
       refs: ['Hu90', 'KM'] },
-    { id: 's3c', t: 'hs', icon: 'quadarc', name: 'Uniqueness for \\(O(2)\\times O(2)\\)', status: 'ca', series: 'C', fig: 'sphere',
-      facts: { Topology: '\\(S^3\\subset\\mathbb R^4\\)', Symmetry: '\\(O(2)\\times O(2)\\)' },
-      known: 'Paper C proves that the round sphere of radius \\(\\sqrt6\\) is the only embedded \\(O(2)\\times O(2)\\)-invariant shrinker in \\(\\mathbb R^4\\) diffeomorphic to \\(S^3\\). The proof is computer-assisted. It also gives partial results for \\(O(p)\\times O(q)\\), \\(p+q\\le6\\).',
+    { id: 's3c', t: 'hs', icon: 'quadarc', name: 'Uniqueness for \\(O(p)\\times O(q)\\)', status: 'ca', series: 'C', fig: 'sphere',
+      facts: { Topology: '\\(S^n\\subset\\mathbb R^{n+1}\\), \\(n=3,4,5,7\\)', Symmetry: '\\(O(p)\\times O(q)\\), \\((p,q)=(2,2),(2,3),(3,3),(4,4)\\)' },
+      known: 'Paper C proves that the round sphere of radius \\(\\sqrt{2n}\\) is the only embedded \\(O(p)\\times O(q)\\)-invariant shrinker diffeomorphic to \\(S^n\\), \\(n=p+q-1\\), for \\((p,q)=(2,2),(2,3),(3,3)\\) and \\((4,4)\\), that is, in \\(\\mathbb R^4\\), \\(\\mathbb R^5\\), \\(\\mathbb R^6\\) and \\(\\mathbb R^8\\). The proof is computer-assisted.',
+      open: 'The other families with \\(p,q\\ge2\\), starting with \\((2,4)\\), are open.',
       refs: ['C'] },
     { id: 'immn', t: 'hs', icon: 'immersed', name: 'Immersed spheres', status: 'proved',
       facts: { Topology: '\\(S^n\\), immersed' },
       known: 'Drugan and Kleene construct infinitely many immersed, non-embedded rotational shrinking spheres.',
       refs: ['DK'] },
     { id: 'snopen', t: 'hs', icon: 'question', name: 'Only the round sphere?', status: 'open',
-      known: 'Open in every dimension \\(n\\ge3\\); in \\(\\mathbb R^3\\) it is Brendle’s theorem. The survey of Drugan, Lee and Nguyen lists it as an open problem.',
+      known: 'Open in every dimension \\(n\\ge3\\); in \\(\\mathbb R^3\\) it is Brendle’s theorem. The survey of Drugan, Lee and Nguyen lists it as an open problem. Paper C settles it for \\(O(p)\\times O(q)\\)-invariant spheres with \\((p,q)=(2,2),(2,3),(3,3),(4,4)\\); for \\((2,4)\\) and the other families it is open.',
       open: 'Is the round sphere the only embedded shrinker diffeomorphic to \\(S^n\\)?',
       refs: ['DLN', 'C'] },
 
@@ -716,6 +801,11 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       facts: { Topology: '\\(S^1\\times S^{10}\\subset\\mathbb R^{12}\\)', Symmetry: 'exactly \\(O(10)\\times\\mathbb Z_2\\)', Entropy: '\\(1.755659715623956\\pm3.02\\cdot10^{-16}\\)' },
       known: 'Paper A proves that there is a closed embedded shrinker \\(S^1\\times S^{10}\\subset\\mathbb R^{12}\\) that is not rotationally symmetric. So the uniqueness of the doughnut among shrinkers of revolution does not extend to all shrinkers of this topology. Numerically it lies on a branch that bifurcates from the doughnut near dimension 11.',
       refs: ['A'] },
+    { id: 's2s1', t: 'ht', icon: 'quadarc', name: 'No \\(O(2)\\times O(2)\\)-invariant \\(S^2\\times S^1\\)', status: 'ca', series: 'C',
+      facts: { Topology: '\\(S^2\\times S^1\\subset\\mathbb R^4\\)', Symmetry: '\\(O(2)\\times O(2)\\)' },
+      known: 'Paper C proves that no closed embedded \\(O(2)\\times O(2)\\)-invariant shrinker in \\(\\mathbb R^4\\) is diffeomorphic to \\(S^2\\times S^1\\). So such a shrinker is the round sphere or a \\(T^3\\), the topology of McGrath’s example. The proof is computer-assisted.',
+      open: 'Is McGrath’s shrinker the only embedded \\(O(2)\\times O(2)\\)-invariant \\(T^3\\) in \\(\\mathbb R^4\\)?',
+      refs: ['C', 'McG'] },
     { id: 'htopen', t: 'ht', icon: 'question', name: 'All \\(S^1\\times S^{n-1}\\)?', status: 'open',
       open: 'Classify the closed embedded shrinkers of topology \\(S^1\\times S^{n-1}\\). For which \\(n\\) is the doughnut unique?',
       refs: ['A'] },
@@ -729,9 +819,13 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       facts: { Topology: '\\(S^1\\times M\\), \\(M\\) isoparametric', Entropy: 'certified' },
       known: 'For eleven unequal multiplicity pairs, every isoparametric hypersurface \\(M\\) with four principal curvatures gives a closed embedded shrinker \\(S^1\\times M\\), including inhomogeneous ones (Paper A). Existence for equal multiplicities is Riedler’s theorem; Paper A adds nondegeneracy and entropies.',
       refs: ['Ri', 'A'] },
+    { id: 'bundles', t: 'hp', icon: 'iso', name: 'Sphere bundles over focal submanifolds', status: 'ca', series: 'F',
+      facts: { Topology: 'e.g. \\(S^2\\times S^2\\times S^3\\subset\\mathbb R^8\\), \\(S^3\\times SU(3)\\subset\\mathbb R^{12}\\)', Entropy: 'certified' },
+      known: 'For \\((g;m_1,m_2)=(4;1,2),(4;1,3),(4;1,4),(4;2,3),(6;1,1)\\), every isoparametric hypersurface with these data gives a closed embedded shrinker that is a sphere bundle over one of its focal submanifolds (Paper F). For the homogeneous models these include \\(S^2\\times S^2\\times S^3\\subset\\mathbb R^8\\) and \\(S^3\\times SU(3)\\subset\\mathbb R^{12}\\); the four with \\(g=4\\) are simply connected and are not homotopy spheres. Firester and Tsiamis realise the same bundles as minimal hypersurfaces of spheres.',
+      refs: ['F', 'A', 'FT'] },
     { id: 'isonum', t: 'hp', icon: 'iso', name: 'Further profiles', status: 'numerical', series: 'A',
-      known: 'Numerical evidence (Paper A) for closed profiles in further multiplicity classes, and for shrinkers that are sphere bundles over focal submanifolds.',
-      refs: ['A'] },
+      known: 'Numerical evidence (Paper A) for closed profiles in further multiplicity classes. The sphere-bundle shrinkers that Paper A found numerically are now certified in Paper F.',
+      refs: ['A', 'F'] },
     { id: 'hpopen', t: 'hp', icon: 'question', name: 'Uniqueness?', status: 'open',
       open: 'Is each of these shrinkers unique in its symmetry class? Drugan, Lee and Nguyen ask this for the bi-rotational shrinkers.',
       refs: ['DLN'] },
@@ -784,23 +878,23 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     g1: { title: 'Genus 1', sub: 'tori and one-holed surfaces', stage: 3, mine: [2, 3], series: 'DE',
       now: 'Rotational tori, and tori with a large symmetry, are classified: they are the Angenent torus. Palasek’s torus shows that the torus is not unique in general.',
       next: 'Classify all compact embedded tori, or show there are finitely many.' },
-    g23: { title: 'Genus 2 and 3', sub: 'compact and noncompact', stage: 2, mine: [2], series: 'B',
-      now: 'Noncompact examples exist in every genus. A compact genus-three shrinker is now proved to exist (Paper B).',
+    g23: { title: 'Genus 2 and 3', sub: 'compact and noncompact', stage: 2, mine: [2], series: 'BG',
+      now: 'Noncompact examples exist in every genus. A compact genus-three shrinker is now proved to exist (Paper B), and it is nondegenerate (Paper G).',
       next: 'Is there a compact genus-two shrinker? Is the genus-three one unique?' },
-    gh: { title: 'Higher genus', sub: 'genus 4 and up', stage: 2,
-      now: 'Many examples, built by gluing and by min-max methods, some compact and some not.',
+    gh: { title: 'Higher genus', sub: 'genus 4 and up', stage: 2, mine: [2], series: 'G',
+      now: 'Many examples, built by gluing and by min-max methods, some compact and some not. Compact Platonic shrinkers of genus five and eleven are now proved to exist (Paper G).',
       next: 'Any classification at all, even with symmetry assumptions.' },
     r3: { title: 'General theory in \\(\\mathbb R^3\\)', sub: 'results that hold in every genus', stage: 0, series: 'DE',
       now: 'Ends, compactness, the lowest entropies, and the structure of every shrinker below entropy two.',
       next: 'Finitely many shrinkers of each genus? Paper D reduces this to a nondegeneracy question.' },
     hs: { title: 'Spheres \\(S^n\\), \\(n\\ge3\\)', sub: 'is the round sphere the only one?', stage: 3, mine: [3], series: 'C',
-      now: 'The round sphere is the only one known. Uniqueness is proved under extra assumptions: mean convexity, rotational symmetry, or \\(O(2)\\times O(2)\\) symmetry for \\(S^3\\) (Paper C).',
+      now: 'The round sphere is the only one known. Uniqueness is proved under extra assumptions: mean convexity, rotational symmetry, or \\(O(p)\\times O(q)\\) symmetry with \\((p,q)=(2,2),(2,3),(3,3),(4,4)\\) (Paper C).',
       next: 'Uniqueness of the round sphere with no symmetry assumption.' },
-    ht: { title: '\\(S^1\\times S^{n-1}\\)', sub: 'higher-dimensional tori', stage: 3, mine: [2], series: 'A',
-      now: 'Among shrinkers of revolution, Angenent’s doughnut is the only one (proved in 2026). Paper A finds a non-rotational one in \\(\\mathbb R^{12}\\), so it is not unique in general.',
+    ht: { title: '\\(S^1\\times S^{n-1}\\)', sub: 'higher-dimensional tori', stage: 3, mine: [2, 3], series: 'AC',
+      now: 'Among shrinkers of revolution, Angenent’s doughnut is the only one (proved in 2026). Paper A finds a non-rotational one in \\(\\mathbb R^{12}\\), so it is not unique in general. In \\(\\mathbb R^4\\) there is none with \\(O(2)\\times O(2)\\) symmetry (Paper C).',
       next: 'Classify them all; in which dimensions is the doughnut unique?' },
-    hp: { title: 'Products and isoparametric families', sub: '\\(S^1\\times S^p\\times S^q\\), \\(S^1\\times M\\)', stage: 2, mine: [2], series: 'A',
-      now: 'Existence for large symmetric families, with certified entropies (Paper A builds on McGrath and Riedler).',
+    hp: { title: 'Products and isoparametric families', sub: '\\(S^1\\times S^p\\times S^q\\), \\(S^1\\times M\\), sphere bundles', stage: 2, mine: [2], series: 'AF',
+      now: 'Existence for large symmetric families, with certified entropies (Paper A builds on McGrath and Riedler). Paper F adds sphere bundles over focal submanifolds.',
       next: 'Uniqueness within each symmetry class.' },
     hn: { title: 'General theory in every dimension', sub: 'classification under extra hypotheses', stage: 0,
       now: 'Mean-convex and entropy-stable shrinkers are exactly the generalized cylinders; the sphere has least entropy among closed shrinkers.',
@@ -811,8 +905,8 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   };
   const ENTRIES = { curves: ['circle', 'line', 'al'], g0: ['brendle', 'plane', 'sphere', 'cylinder', 'imm2'],
     g1: ['angenent', 'palasek', 'theta', 'bns1', 'chusun', 'g1open'], g23: ['tet', 'ket3', 'g2open'],
-    gh: ['platonic', 'moller', 'kmc', 'kkm', 'bnsg', 'k24'], r3: ['ends', 'compact', 'lowent', 'below2', 'r3open'],
-    hs: ['sn', 's3c', 'immn', 'snopen'], ht: ['doughnut', 'nr', 'htopen'], hp: ['spq', 'iso', 'isonum', 'hpopen'],
+    gh: ['platonic', 'platG', 'moller', 'kmc', 'kkm', 'bnsg', 'k24'], r3: ['ends', 'compact', 'lowent', 'below2', 'nocyl', 'r3open'],
+    hs: ['sn', 's3c', 'immn', 'snopen'], ht: ['doughnut', 'nr', 's2s1', 'htopen'], hp: ['spq', 'iso', 'bundles', 'isonum', 'hpopen'],
     hn: ['gencyl', 'stable', 'minent', 'conical'], codim: ['clifford', 'lag', 'codimopen'] };
   const TAG = { classified: 'settled', proved: 'proved', ca: 'proved, computer-assisted', numerical: 'numerical only', open: 'open', theorem: 'theorem' };
   const refLink = (k) => { const r = R[k]; if (!r) return ''; const name = r[0].startsWith('Paper ') ? r[0].replace(' of this series', '') : r[0].split(',').map(s => s.trim().split(' ').pop()).join('–') + (r[2].match(/\((\d{4})\)/) ? ' ' + r[2].match(/\((\d{4})\)/)[1] : (r[2].match(/arXiv:(\d{2})/) ? ' 20' + r[2].match(/arXiv:(\d{2})/)[1] : ''));
@@ -889,7 +983,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   const ki = (st, ic, lab, mine) => `<span class="key-it"><svg viewBox="0 0 48 48" aria-hidden="true">${icon({ status: st, icon: ic }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>${lab}</span>`;
   let h = `<div class="key"><h4>How to read the board</h4>` +
     `<div class="key-row"><b>Progress track</b><span class="key-it">${dots(3)}</span><span>Four stages, left to right: examples known → existence proved → partly classified → fully classified. Filled dots are the stages reached, each in its stage’s colour (the same colours as the bar above); the label under the track names the current one.</span></div>` +
-    `<div class="key-row"><b>Paper tag</b><span class="key-it"><span class="r-tag">D·E</span></span><span>This series of papers (A–E) added new results to this part.</span></div>` +
+    `<div class="key-row"><b>Paper tag</b><span class="key-it"><span class="r-tag">D·E</span></span><span>This series of papers (A–G) added new results to this part.</span></div>` +
     `<div class="key-row"><b>Icons</b>` + ki('proved', 'circle', 'solid circle: proved') + ki('numerical', 'circle', 'dashed circle: not proved (numerical only)') + ki('open', 'question', 'open question') + ki('theorem', 'theorem', 'general theorem') +
     `<span class="key-it"><span class="r-tag" style="font-size:0.72em">E</span>letter: from Paper E of this series</span></div>` +
     `<div class="key-row"><b></b><span>Each icon is one known shrinker, family, theorem or open question in that part. Click a row or an icon for details and references.</span></div></div>`;
@@ -905,8 +999,10 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       const known = items.filter(x => x.status !== 'open'), open = items.filter(x => x.status === 'open' || x.open);
       h += `<div><h5>What is known</h5><ul class="known">` + known.map(x => `<li class="k-${x.status}" id="e-${x.id}">${icon(x)}<b>${x.name}</b><span class="tag${x.series ? ' mine' : ''}">${TAG[x.status]}${x.series ? ' · Paper ' + x.series.split('').join(', ') : ''}</span><br>${x.known || ''}${x.facts && x.facts.Entropy ? ` Entropy ${x.facts.Entropy}.` : ''}<span class="refs">${(x.refs || []).map(refLink).filter(Boolean).join(' · ')}</span></li>`).join('') + `</ul></div>`;
       h += `<div><h5>Next milestone</h5><p class="open-q">${r.next}</p>`;
-      const qs = open.filter(x => !/open$/.test(x.id)).map(x => x.open).filter(Boolean);
-      if (qs.length) h += `<h5>Open questions</h5>` + qs.map(q => `<p>${q}</p>`).join('');
+      const qs = open.filter(x => !/open$/.test(x.id) && x.open);
+      if (qs.length) h += `<h5>Open questions</h5>` + qs.map(x => x.status === 'open'
+        ? `<p id="e-${x.id}">${x.open}${(x.refs || []).length ? ` <span class="when">(${x.refs.map(refLink).filter(Boolean).join(' · ')})</span>` : ''}</p>`
+        : `<p>${x.open}</p>`).join('');
             const papers = r.series ? r.series.split('') : [];
       if (papers.length) h += `<div class="acts">` + papers.map(p => `<a href="#paper-${p}" data-open="paper-${p}">Paper ${p}</a>`).join('') + `</div>`;
       h += `</div></div></details>`;

@@ -123,7 +123,7 @@
   .board-head, .row > summary { display: grid; grid-template-columns: minmax(0, 1.3fr) 250px minmax(0, 1.5fr); gap: 0 22px; align-items: center; }
   .board-head { font-size: 0.78em; color: var(--faint); letter-spacing: 0.2px; padding: 0 12px 6px 30px; border-bottom: 1.5px solid var(--rule); }
   .board-head .steps-h { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; line-height: 1.25; }
-  .group-h { font-size: 0.84em; color: var(--head); letter-spacing: 0.3px; margin: 20px 0 2px 30px; }
+  .group-h { font-size: 1.12em; font-weight: 700; color: var(--head); letter-spacing: 0.2px; margin: 26px 0 4px 30px; }
   .row { border-bottom: 1px solid #eee6d9; scroll-margin-top: 56px; }
   .row > summary { cursor: pointer; list-style: none; padding: 12px 12px 12px 30px; position: relative; border-radius: 4px; transition: background 0.15s; }
   .row > summary::-webkit-details-marker { display: none; }
@@ -157,6 +157,30 @@
   .key h4 { margin: 0 0 8px; font-weight: normal; color: var(--head); font-size: 1.02em; }
   .key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 5px 0; }
   .key-row > b { font-weight: normal; color: var(--strong); min-width: 7.5em; }
+  .since { display: inline-block; font-size: 0.82em; color: #7a7064; background: #f3ece2; border-radius: 8px; padding: 0 7px; margin-left: 2px; }
+  .pcite { display: block; font-size: 0.83em; color: #7a7064; margin: 2px 0 10px; }
+  .pcite button { font: inherit; font-size: 0.95em; margin-left: 6px; padding: 0 8px; border: 1px solid var(--btn-border); border-radius: 10px; background: #fff; color: var(--link); cursor: pointer; }
+  .pcite .copied { margin-left: 8px; color: #2e7d5b; }
+  .updated { font-size: 0.82em; color: #7a7064; margin-top: 6px; }
+  .v3d-btn { font: inherit; font-size: 0.72em; letter-spacing: 0.4px; margin-left: 6px; padding: 0 7px; border: 1px solid var(--btn-border); border-radius: 10px; background: #fff; color: var(--link); cursor: pointer; }
+  .v3d-btn:hover { border-color: var(--accent); }
+  .r-icons .ic.has3d::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(140,95,58,.45), 0 0 6px rgba(201,162,122,.7); pointer-events: none; }
+  .holo { position: absolute; z-index: 1000; width: 280px; height: 330px; transform-origin: 50% 100%; animation: holoIn .5s cubic-bezier(.18,.9,.3,1.25) both; pointer-events: none; }
+  .holo.out { animation: holoOut .28s ease-in both; }
+  .holo-glass { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle at 50% 42%, #fffdf8, #f6eee2 58%, #ecdfcc 71%, rgba(236,223,204,0) 72%); box-shadow: 0 6px 22px rgba(91,61,35,.18), 0 0 0 1px rgba(214,206,194,.9) inset; pointer-events: auto; }
+  .holo canvas { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; cursor: grab; touch-action: none; pointer-events: auto; filter: drop-shadow(0 0 5px rgba(201,162,122,.55)); }
+  .holo-scan { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; border-radius: 50%; background: repeating-linear-gradient(0deg, rgba(140,95,58,.07) 0 1px, transparent 1px 4px); animation: scan 3s linear infinite; pointer-events: none; }
+  .holo-beam { position: absolute; left: 50%; bottom: 0; width: 220px; height: 100px; transform: translateX(-50%); background: linear-gradient(0deg, rgba(201,162,122,.6), rgba(201,162,122,0)); clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0); filter: blur(1.5px); animation: flick 2.4s infinite; pointer-events: none; }
+  .holo-ring { position: absolute; left: 50%; bottom: 88px; width: 170px; height: 26px; transform: translateX(-50%); border-radius: 50%; border: 1px solid rgba(140,95,58,.45); box-shadow: 0 0 8px rgba(201,162,122,.6); pointer-events: none; }
+  .holo-x { position: absolute; right: 24px; top: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--btn-border); background: #fff; color: var(--link); font: 14px/20px sans-serif; text-align: center; cursor: pointer; pointer-events: auto; padding: 0; }
+  .holo-x:hover { border-color: var(--accent); }
+  @keyframes holoIn { 0% { transform: scale(.04) translateY(40px); opacity: 0; filter: blur(8px) sepia(1) brightness(1.6); } 55% { opacity: 1; } 100% { transform: none; filter: none; } }
+  @keyframes holoOut { to { transform: scale(.04) translateY(40px); opacity: 0; filter: blur(8px) brightness(1.6); } }
+  @keyframes scan { from { background-position: 0 0; } to { background-position: 0 40px; } }
+  @keyframes flick { 0%, 100% { opacity: .8; } 48% { opacity: .6; } 50% { opacity: .9; } 52% { opacity: .65; } }
+  @media (prefers-reduced-motion: reduce) { .holo, .holo.out, .holo-scan, .holo-beam { animation: none; } }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 0.85em; color: #6b6257; margin: 0 0 12px; }
+  .legend .key-it svg { width: 20px; height: 20px; }
   .key-it { display: inline-flex; align-items: center; gap: 6px; }
   .key-it svg { width: 24px; height: 24px; }
   .key .steps { width: 120px; display: inline-grid; height: 16px; }
@@ -265,6 +289,7 @@
       disappears at a point. Shrinkers are the models for the singularities of the flow, so knowing all of them is a
       central problem. That full classification is open. This page tracks how far each part of it has come.
     </p>
+    <p class="updated">Last updated January 2027.</p>
     <details class="primer"><summary>New to self-shrinkers?</summary><div class="primer-body">
       <p>A hypersurface \(\Sigma^n\subset\mathbb R^{n+1}\) is a <i>self-shrinker</i> if \(\Sigma_t=\sqrt{-t}\,\Sigma\),
       \(t<0\), is a mean curvature flow; equivalently \(H=\tfrac12\langle x,\nu\rangle\). The simplest examples are the
@@ -276,17 +301,6 @@
   </div>
 
 
-
-  <section class="glance" id="glance">
-    <h2>At a glance</h2>
-    <p>The goal is a complete list of self-shrinkers. It is known only for shrinking curves and for genus-zero surfaces
-    in \(\mathbb R^3\). Genus one, higher-dimensional spheres and higher-dimensional tori are partly classified; for
-    higher genus and most higher-dimensional families only existence results are known, and in higher codimension only
-    examples. The seven papers A–G of this series add new results to seven of these parts, among them the first proofs
-    that Platonic shrinkers of genus three, five and eleven are compact, uniqueness of the round sphere in four symmetry
-    classes, and structure theorems for shrinking surfaces of low entropy. Still open are the full classification in every
-    genus above zero and whether the round sphere is the only embedded shrinking sphere in dimension four and up.</p>
-  </section>
 
   <section id="map">
     <h2>Progress at a glance</h2>
@@ -826,7 +840,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       refs: ['D'] },
     { id: 'nocyl', t: 'r3', icon: 'question', name: 'No-cylinder conjecture', status: 'open',
       known: 'Conjectured by Ilmanen in his 1995 lectures, and listed by Haslhofer as an open problem.',
-      open: 'No-cylinder conjecture: is the round cylinder the only complete embedded shrinker in \\(\\mathbb R^3\\) with a cylindrical end?',
+      open: 'No-cylinder conjecture: is the round cylinder the only complete embedded shrinker in \\(\\mathbb R^3\\) with a cylindrical end?', since: 'Open since 1995 (Ilmanen’s lectures)',
       refs: ['Ilm', 'Has'] },
     { id: 'r3open', t: 'r3', icon: 'question', name: 'The full classification', status: 'open',
       known: 'The tools above reduce many questions to understanding shrinkers with cylindrical ends and their Jacobi fields.',
@@ -849,7 +863,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       refs: ['DK'] },
     { id: 'snopen', t: 'hs', icon: 'question', name: 'Only the round sphere?', status: 'open',
       known: 'Open in every dimension \\(n\\ge3\\); in \\(\\mathbb R^3\\) it is Brendle’s theorem. The survey of Drugan, Lee and Nguyen lists it as an open problem. Paper C settles it for \\(O(p)\\times O(q)\\)-invariant spheres with \\((p,q)=(2,2),(2,3),(3,3),(4,4)\\); for \\((2,4)\\) and the other families it is open.',
-      open: 'Is the round sphere the only embedded shrinker diffeomorphic to \\(S^n\\)?',
+      open: 'Is the round sphere the only embedded shrinker diffeomorphic to \\(S^n\\)?', since: 'Listed as open since 2017 (Drugan–Lee–Nguyen survey)',
       refs: ['DLN', 'C'] },
 
     // higher dimensions: S^1 × S^{n-1}
@@ -887,7 +901,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       known: 'Numerical evidence (Paper A) for closed profiles in further multiplicity classes. The sphere-bundle shrinkers that Paper A found numerically are now certified in Paper F.',
       refs: ['A', 'F'] },
     { id: 'hpopen', t: 'hp', icon: 'question', name: 'Uniqueness?', status: 'open',
-      open: 'Is each of these shrinkers unique in its symmetry class? Drugan, Lee and Nguyen ask this for the bi-rotational shrinkers.',
+      open: 'Is each of these shrinkers unique in its symmetry class? Drugan, Lee and Nguyen ask this for the bi-rotational shrinkers.', since: 'Asked for bi-rotational shrinkers since 2017 (Drugan–Lee–Nguyen)',
       refs: ['DLN'] },
 
     // higher dimensions: theorems
@@ -1017,6 +1031,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   const icon = (n) => `<svg viewBox="0 0 48 48" aria-hidden="true">${ring(n.status)}${(GLYPH[n.icon] || GLYPH.question)()}</svg>`;
     return icon;
   })();
+  const V3D = { plane: 'plane', sphere: 'sphere', cylinder: 'cylinder', angenent: 'angenent' };
   const STLAB = { classified: 'classified', proved: 'existence proved', ca: 'proved, computer-assisted', numerical: 'numerical only', open: 'open question', theorem: 'theorem' };
   const plain = (t) => t.replace(/\\\(|\\\)/g, '').replace(/\\/g, '');
 
@@ -1041,12 +1056,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   // rows
   const dots = (k) => `<span class="steps" style="--c:var(--st${k})"><span class="fill" style="width:${(k - 1) * 25}%;--bs:${k > 1 ? 300 / (k - 1) : 100}%"></span>${[1, 2, 3, 4].map(j => `<i class="${j <= k ? 'on' : ''}"></i>`).join('')}</span>`;
   const ki = (st, ic, lab, mine) => `<span class="key-it"><svg viewBox="0 0 48 48" aria-hidden="true">${icon({ status: st, icon: ic }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>${lab}</span>`;
-  let h = `<div class="key"><h4>How to read the board</h4>` +
-    `<div class="key-row"><b>Progress track</b><span class="key-it">${dots(3)}</span><span>Four stages, left to right: examples known → existence proved → partly classified → fully classified. Filled dots are the stages reached, each in its stage’s colour (the same colours as the bar above); the label under the track names the current one.</span></div>` +
-    `<div class="key-row"><b>Paper icons</b><span class="key-it">${'ABCDEFG'.split('').map(p => `<a class="pchip p${p}" href="#paper-${p}" data-paper="${p}" title="Paper ${p}">${p}</a>`).join('')}</span><span>Each paper in this series (A–G) has its own coloured icon. A row shows the icons of the papers that attack that part of the problem. Use the bar above the board to highlight every part one paper attacks; click an icon in a row to jump to that paper.</span></div>` +
-    `<div class="key-row"><b>Icons</b>` + ki('proved', 'circle', 'solid circle: proved') + ki('numerical', 'circle', 'dashed circle: not proved (numerical only)') + ki('open', 'question', 'open question') + ki('theorem', 'theorem', 'general theorem') +
-    `<span class="key-it"><span class="pchip pE" style="width:auto;height:13px;border-radius:7px;font-size:9px;padding:0 3px">E</span>letter on an icon: result from Paper E</span></div>` +
-    `<div class="key-row"><b></b><span>Each small icon is one known shrinker, family, theorem or open question in that part, with its name underneath. Unless a part is fully classified, the shrinkers shown are the ones known so far, and there may be others. Click a row or an icon for details and references.</span></div></div>`;
+  let h = `<p class="legend">` + ki('proved', 'circle', 'proved') + ki('numerical', 'circle', 'numerical only') + ki('theorem', 'theorem', 'general theorem') + ki('open', 'question', 'open question') + `<span class="key-it">coloured letters: Papers A–G of this series</span></p>`;
   h += `<div class="board-head"><span>Part of the problem</span><span class="steps-h">${STAGES.map(s => `<span>${s}</span>`).join('')}</span><span>Where it stands</span></div>`;
   for (const g of GROUPS) {
     h += `<div class="group-h">${g.title}</div>`;
@@ -1065,17 +1075,15 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       if (nO) capParts.push(`${nO} open question${nO > 1 ? 's' : ''}`);
       const capLead = r.stage === 4 ? 'The complete list: ' : (r.stage >= 1 ? 'Known so far (there may be others): ' : '');
       const cap = capParts.length ? `<span class="r-cap">${capLead}${capParts.join(' · ')}</span>` : '';
-      const strip = cap + `<span class="r-icons">` + items.map(x => `<span class="icw"><span class="ic" data-entry="${x.id}" title="${plain(x.name)}: ${STLAB[x.status]}">${icon(x)}${x.series ? `<b style="background:${pbg(x.series)}">${x.series}</b>` : ''}</span><span class="icn">${x.status === 'open' ? 'open question' : x.name}</span></span>`).join('') + `</span>`;
+      const strip = cap + `<span class="r-icons">` + items.map(x => `<span class="icw"><span class="ic${V3D[x.id] ? ' has3d' : ''}" data-entry="${x.id}" title="${plain(x.name)}: ${STLAB[x.status]}">${icon(x)}${x.series ? `<b style="background:${pbg(x.series)}">${x.series}</b>` : ''}</span><span class="icn">${x.status === 'open' ? 'open question' : x.name}</span></span>`).join('') + `</span>`;
       h += `<details class="row" id="row-${id}"><summary><span class="r-title">${r.title}${tag}<span class="r-sub">${r.sub}</span>${attackers}${strip}</span>${steps(r)}<span class="r-now">${r.now}</span></summary><div class="row-body">`;
       const known = items.filter(x => x.status !== 'open'), open = items.filter(x => x.status === 'open' || x.open);
-      h += `<div><h5>What is known</h5><ul class="known">` + known.map(x => `<li class="k-${x.status}" id="e-${x.id}">${icon(x)}<b>${x.name}</b><span class="tag${x.series ? ' mine' : ''}">${TAG[x.status]}${x.series ? ' · ' + x.series.split('').map(chip).join('') : ''}</span><br>${x.known || ''}${x.facts && x.facts.Entropy ? ` Entropy ${x.facts.Entropy}.` : ''}<span class="refs">${(x.refs || []).map(refLink).filter(Boolean).join(' · ')}</span></li>`).join('') + `</ul></div>`;
+      h += `<div><h5>What is known</h5><ul class="known">` + known.map(x => `<li class="k-${x.status}" id="e-${x.id}">${icon(x)}<b>${x.name}</b>${V3D[x.id] ? ` <button type="button" class="v3d-btn" data-v3d="${V3D[x.id]}" aria-label="Show ${plain(x.name)} in 3D">3D</button>` : ''}<span class="tag${x.series ? ' mine' : ''}">${TAG[x.status]}${x.series ? ' · ' + x.series.split('').map(chip).join('') : ''}</span><br>${x.known || ''}${x.facts && x.facts.Entropy ? ` Entropy ${x.facts.Entropy}.` : ''}<span class="refs">${(x.refs || []).map(refLink).filter(Boolean).join(' · ')}</span></li>`).join('') + `</ul></div>`;
       h += `<div><h5>Next milestone</h5><p class="open-q">${r.next}</p>`;
       const qs = open.filter(x => !/open$/.test(x.id) && x.open);
       if (qs.length) h += `<h5>Open questions</h5>` + qs.map(x => x.status === 'open'
-        ? `<p id="e-${x.id}">${x.open}${(x.refs || []).length ? ` <span class="when">(${x.refs.map(refLink).filter(Boolean).join(' · ')})</span>` : ''}</p>`
+        ? `<p id="e-${x.id}">${x.open}${x.since ? ` <span class="since">${x.since}</span>` : ''}${(x.refs || []).length ? ` <span class="when">(${x.refs.map(refLink).filter(Boolean).join(' · ')})</span>` : ''}</p>`
         : `<p>${x.open}</p>`).join('');
-            const papers = r.series ? r.series.split('') : [];
-      if (papers.length) h += `<div class="acts">` + papers.map(p => `<a href="#paper-${p}" data-open="paper-${p}">Paper ${p}</a>`).join('') + `</div>`;
       h += `</div></div></details>`;
     }
   }
@@ -1110,11 +1118,20 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     span.innerHTML = 'Attacks: ' + rows.map(id => `<a href="#row-${id}" data-row="${id}">${ROWS[id].title}</a>`).join(' · ') + ` · <a href="#hlbar" class="showboard" data-show="${L}">show on the board</a>`;
     (det || card.querySelector('.pbody')).after ? (det ? det.after(span) : card.querySelector('.pbody').prepend(span)) : null;
     span.querySelector('[data-show]').addEventListener('click', (e) => { e.preventDefault(); window.__highlightPaper(L); });
+    const title = ((typeof R !== 'undefined' && R[L]) || [])[1] || '';
+    const yr = 'AB'.includes(L) ? '2026' : '2027';
+    const plainCite = `S. Jacobson, ${title}, preprint (${yr}).`;
+    const bib = `@unpublished{Jacobson${yr}${L},\n  author = {Jacobson, Sawyer},\n  title  = {${title}},\n  note   = {Preprint},\n  year   = {${yr}}\n}`;
+    const cite = document.createElement('span'); cite.className = 'pcite';
+    cite.innerHTML = `Cite: <button type="button" data-c="plain">copy citation</button><button type="button" data-c="bib">copy BibTeX</button><span class="copied" hidden>copied</span>`;
+    span.after(cite);
+    cite.querySelectorAll('button').forEach(bt => bt.addEventListener('click', async (e) => { e.preventDefault(); e.stopPropagation(); const txt = bt.dataset.c === 'bib' ? bib : plainCite; try { await navigator.clipboard.writeText(txt); } catch (_) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } const c = cite.querySelector('.copied'); c.hidden = false; setTimeout(() => c.hidden = true, 1500); }));
     span.querySelectorAll('a').forEach(a => a.addEventListener('click', (e) => { e.stopPropagation(); const r = document.getElementById('row-' + a.dataset.row); if (r) { r.open = true; } }));
   }
   if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
   board.querySelectorAll('.ic').forEach(ic => ic.addEventListener('click', (e) => {
     e.preventDefault(); e.stopPropagation();
+    if (V3D[ic.dataset.entry] && window.__holo) { window.__holo(ic, V3D[ic.dataset.entry]); return; }
     const row = ic.closest('details'); row.open = true;
     const li = document.getElementById('e-' + ic.dataset.entry);
     if (li) { li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash'); }
@@ -1122,6 +1139,64 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   const hashRow = location.hash.match(/^#row-(\w+)/); if (hashRow) { const el = document.getElementById('row-' + hashRow[1]); if (el) { el.open = true; setTimeout(() => el.scrollIntoView(), 200); } }
 })();
 
+})();
+</script>
+
+<script>
+(() => {
+  const PROF = [[0.0, 3.31471], [0.02085, 3.31441], [0.04169, 3.31353], [0.0625, 3.31206], [0.08325, 3.31], [0.10394, 3.30736], [0.12454, 3.30414], [0.14505, 3.30034], [0.16545, 3.29598], [0.18571, 3.29105], [0.20583, 3.28557], [0.2258, 3.27953], [0.24559, 3.27295], [0.2652, 3.26584], [0.2846, 3.25821], [0.3038, 3.25006], [0.32278, 3.24141], [0.34152, 3.23226], [0.36002, 3.22263], [0.37827, 3.21253], [0.39625, 3.20197], [0.41397, 3.19096], [0.4314, 3.17951], [0.44855, 3.16764], [0.4654, 3.15536], [0.48196, 3.14267], [0.49821, 3.1296], [0.51415, 3.11615], [0.52978, 3.10234], [0.54508, 3.08817], [0.56007, 3.07367], [0.57474, 3.05884], [0.58908, 3.04369], [0.60309, 3.02824], [0.61677, 3.0125], [0.63012, 2.99648], [0.64314, 2.98019], [0.65583, 2.96364], [0.66819, 2.94684], [0.68022, 2.9298], [0.69193, 2.91254], [0.7033, 2.89506], [0.71435, 2.87737], [0.72507, 2.85948], [0.73548, 2.8414], [0.74556, 2.82314], [0.75532, 2.80471], [0.76477, 2.78612], [0.77391, 2.76737], [0.78273, 2.74847], [0.79125, 2.72944], [0.79947, 2.71027], [0.80738, 2.69097], [0.815, 2.67155], [0.82232, 2.65202], [0.82935, 2.63239], [0.83609, 2.61265], [0.84255, 2.59282], [0.84873, 2.5729], [0.85463, 2.5529], [0.86026, 2.53281], [0.86561, 2.51266], [0.8707, 2.49243], [0.87553, 2.47214], [0.8801, 2.45179], [0.8844, 2.43138], [0.88846, 2.41092], [0.89227, 2.39042], [0.89583, 2.36987], [0.89914, 2.34927], [0.90222, 2.32865], [0.90505, 2.30798], [0.90766, 2.28729], [0.91003, 2.26657], [0.91218, 2.24582], [0.9141, 2.22505], [0.91579, 2.20427], [0.91727, 2.18346], [0.91853, 2.16264], [0.91958, 2.14181], [0.92042, 2.12097], [0.92104, 2.10013], [0.92146, 2.07927], [0.92168, 2.05842], [0.9217, 2.03756], [0.92151, 2.01671], [0.92113, 1.99585], [0.92055, 1.975], [0.91978, 1.95416], [0.91882, 1.93333], [0.91767, 1.9125], [0.91633, 1.89169], [0.9148, 1.87089], [0.91309, 1.8501], [0.9112, 1.82933], [0.90913, 1.80858], [0.90687, 1.78784], [0.90444, 1.76713], [0.90183, 1.74644], [0.89905, 1.72577], [0.89609, 1.70512], [0.89296, 1.6845], [0.88965, 1.66391], [0.88617, 1.64334], [0.88252, 1.62281], [0.8787, 1.60231], [0.8747, 1.58183], [0.87054, 1.5614], [0.86621, 1.54099], [0.86171, 1.52063], [0.85704, 1.5003], [0.8522, 1.48001], [0.8472, 1.45977], [0.84202, 1.43956], [0.83668, 1.4194], [0.83117, 1.39929], [0.82548, 1.37922], [0.81963, 1.3592], [0.81361, 1.33923], [0.80741, 1.31932], [0.80105, 1.29946], [0.79451, 1.27965], [0.7878, 1.2599], [0.78091, 1.24022], [0.77385, 1.22059], [0.7666, 1.20103], [0.75918, 1.18154], [0.75158, 1.16212], [0.74379, 1.14277], [0.73582, 1.1235], [0.72767, 1.1043], [0.71932, 1.08519], [0.71078, 1.06616], [0.70205, 1.04722], [0.69312, 1.02837], [0.68399, 1.00962], [0.67465, 0.99097], [0.66511, 0.97242], [0.65536, 0.95399], [0.64539, 0.93566], [0.63521, 0.91746], [0.6248, 0.89939], [0.61417, 0.88145], [0.60331, 0.86364], [0.59221, 0.84599], [0.58086, 0.82848], [0.56928, 0.81114], [0.55744, 0.79397], [0.54534, 0.77698], [0.53298, 0.76018], [0.52034, 0.74359], [0.50744, 0.7272], [0.49425, 0.71105], [0.48077, 0.69513], [0.467, 0.67947], [0.45293, 0.66407], [0.43855, 0.64897], [0.42385, 0.63417], [0.40884, 0.61969], [0.3935, 0.60556], [0.37783, 0.59179], [0.36183, 0.57842], [0.34549, 0.56546], [0.32881, 0.55294], [0.31179, 0.54089], [0.29442, 0.52933], [0.27672, 0.51831], [0.25868, 0.50785], [0.2403, 0.49798], [0.22161, 0.48874], [0.2026, 0.48015], [0.1833, 0.47226], [0.16371, 0.46509], [0.14387, 0.45868], [0.12378, 0.45305], [0.10349, 0.44824], [0.08302, 0.44427], [0.0624, 0.44116], [0.04166, 0.43892], [0.02085, 0.43757], [0.0, 0.43712], [-0.02085, 0.43757], [-0.04166, 0.43892], [-0.0624, 0.44116], [-0.08302, 0.44427], [-0.10349, 0.44824], [-0.12378, 0.45305], [-0.14387, 0.45868], [-0.16371, 0.46509], [-0.1833, 0.47226], [-0.2026, 0.48015], [-0.22161, 0.48874], [-0.2403, 0.49798], [-0.25868, 0.50785], [-0.27672, 0.51831], [-0.29442, 0.52933], [-0.31179, 0.54089], [-0.32881, 0.55294], [-0.34549, 0.56546], [-0.36183, 0.57842], [-0.37783, 0.59179], [-0.3935, 0.60556], [-0.40884, 0.61969], [-0.42385, 0.63417], [-0.43855, 0.64897], [-0.45293, 0.66407], [-0.467, 0.67947], [-0.48077, 0.69513], [-0.49425, 0.71105], [-0.50744, 0.7272], [-0.52034, 0.74359], [-0.53298, 0.76018], [-0.54534, 0.77698], [-0.55744, 0.79397], [-0.56928, 0.81114], [-0.58086, 0.82848], [-0.59221, 0.84599], [-0.60331, 0.86364], [-0.61417, 0.88145], [-0.6248, 0.89939], [-0.63521, 0.91746], [-0.64539, 0.93566], [-0.65536, 0.95399], [-0.66511, 0.97242], [-0.67465, 0.99097], [-0.68399, 1.00962], [-0.69312, 1.02837], [-0.70205, 1.04722], [-0.71078, 1.06616], [-0.71932, 1.08519], [-0.72767, 1.1043], [-0.73582, 1.1235], [-0.74379, 1.14277], [-0.75158, 1.16212], [-0.75918, 1.18154], [-0.7666, 1.20103], [-0.77385, 1.22059], [-0.78091, 1.24022], [-0.7878, 1.2599], [-0.79451, 1.27965], [-0.80105, 1.29946], [-0.80741, 1.31932], [-0.81361, 1.33923], [-0.81963, 1.3592], [-0.82548, 1.37922], [-0.83117, 1.39929], [-0.83668, 1.4194], [-0.84202, 1.43956], [-0.8472, 1.45977], [-0.8522, 1.48001], [-0.85704, 1.5003], [-0.86171, 1.52063], [-0.86621, 1.54099], [-0.87054, 1.5614], [-0.8747, 1.58183], [-0.8787, 1.60231], [-0.88252, 1.62281], [-0.88617, 1.64334], [-0.88965, 1.66391], [-0.89296, 1.6845], [-0.89609, 1.70512], [-0.89905, 1.72577], [-0.90183, 1.74644], [-0.90444, 1.76713], [-0.90687, 1.78784], [-0.90913, 1.80858], [-0.9112, 1.82933], [-0.91309, 1.8501], [-0.9148, 1.87089], [-0.91633, 1.89169], [-0.91767, 1.9125], [-0.91882, 1.93333], [-0.91978, 1.95416], [-0.92055, 1.975], [-0.92113, 1.99585], [-0.92151, 2.01671], [-0.9217, 2.03756], [-0.92168, 2.05842], [-0.92146, 2.07927], [-0.92104, 2.10013], [-0.92042, 2.12097], [-0.91958, 2.14181], [-0.91853, 2.16264], [-0.91727, 2.18346], [-0.91579, 2.20427], [-0.9141, 2.22505], [-0.91218, 2.24582], [-0.91003, 2.26657], [-0.90766, 2.28729], [-0.90505, 2.30798], [-0.90222, 2.32865], [-0.89914, 2.34927], [-0.89583, 2.36987], [-0.89227, 2.39042], [-0.88846, 2.41092], [-0.8844, 2.43138], [-0.8801, 2.45179], [-0.87553, 2.47214], [-0.8707, 2.49243], [-0.86561, 2.51266], [-0.86026, 2.53281], [-0.85463, 2.5529], [-0.84873, 2.5729], [-0.84255, 2.59282], [-0.83609, 2.61265], [-0.82935, 2.63239], [-0.82232, 2.65202], [-0.815, 2.67155], [-0.80738, 2.69097], [-0.79947, 2.71027], [-0.79125, 2.72944], [-0.78273, 2.74847], [-0.77391, 2.76737], [-0.76477, 2.78612], [-0.75532, 2.80471], [-0.74556, 2.82314], [-0.73548, 2.8414], [-0.72507, 2.85948], [-0.71435, 2.87737], [-0.7033, 2.89506], [-0.69193, 2.91254], [-0.68022, 2.9298], [-0.66819, 2.94684], [-0.65583, 2.96364], [-0.64314, 2.98019], [-0.63012, 2.99648], [-0.61677, 3.0125], [-0.60309, 3.02824], [-0.58908, 3.04369], [-0.57474, 3.05884], [-0.56007, 3.07367], [-0.54508, 3.08817], [-0.52978, 3.10234], [-0.51415, 3.11615], [-0.49821, 3.1296], [-0.48196, 3.14267], [-0.4654, 3.15536], [-0.44855, 3.16764], [-0.4314, 3.17951], [-0.41397, 3.19096], [-0.39625, 3.20197], [-0.37827, 3.21253], [-0.36002, 3.22263], [-0.34152, 3.23226], [-0.32278, 3.24141], [-0.3038, 3.25006], [-0.2846, 3.25821], [-0.2652, 3.26584], [-0.24559, 3.27295], [-0.2258, 3.27953], [-0.20583, 3.28557], [-0.18571, 3.29105], [-0.16545, 3.29598], [-0.14505, 3.30034], [-0.12454, 3.30414], [-0.10394, 3.30736], [-0.08325, 3.31], [-0.0625, 3.31206], [-0.04169, 3.31353], [-0.02085, 3.31441]];
+  let THREEp = null, cur = null;
+  const loadThree = () => THREEp || (THREEp = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; sc.onload = () => res(window.THREE); sc.onerror = rej; document.head.appendChild(sc); }));
+  const geom = (T, k, lo) => {
+    const seg = lo ? 28 : 96;
+    if (k === 'sphere') return new T.SphereGeometry(2, lo ? 24 : 64, lo ? 16 : 48);
+    if (k === 'cylinder') return new T.CylinderGeometry(Math.SQRT2, Math.SQRT2, 7, seg, lo ? 10 : 1, true);
+    if (k === 'plane') return new T.CircleGeometry(3.6, lo ? 24 : 64, 0, Math.PI * 2);
+    if (k === 'angenent') { const pts = PROF.concat([PROF[0]]).filter((_, i, a) => !lo || i % 6 === 0 || i === a.length - 1); return new T.LatheGeometry(pts.map(([z, r]) => new T.Vector2(r, z)), seg); }
+  };
+  const VS = `varying vec3 vN; varying vec3 vV; varying float vY;
+    void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz); vY = (modelMatrix*vec4(position,1.0)).y; gl_Position = projectionMatrix*mv; }`;
+  const FS = `uniform float t; varying vec3 vN; varying vec3 vV; varying float vY;
+    void main(){ float f = pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.2); float scan = 0.5+0.5*sin(vY*14.0 - t*5.0);
+      float a = 0.16 + 0.72*f + 0.08*scan; vec3 c = mix(vec3(0.82,0.66,0.48), vec3(0.36,0.24,0.14), f);
+      gl_FragColor = vec4(c*(0.94+0.08*scan), a*(0.95+0.05*sin(t*31.0))); }`;
+  const close = () => { if (!cur) return; const c = cur; cur = null; c.el.classList.add('out'); setTimeout(() => { c.stop(); c.el.remove(); }, 300); };
+  const open = async (anchor, kind) => {
+    if (cur && cur.anchor === anchor) { close(); return; }
+    close();
+    const r = anchor.getBoundingClientRect();
+    const el = document.createElement('div'); el.className = 'holo';
+    el.innerHTML = '<div class="holo-beam"></div><div class="holo-ring"></div><div class="holo-glass"></div><canvas></canvas><div class="holo-scan"></div><button type="button" class="holo-x" aria-label="Close">×</button>';
+    const x = r.left + window.scrollX + r.width / 2 - 140, y = r.top + window.scrollY - 330 + 6;
+    el.style.left = Math.max(4, Math.min(x, document.documentElement.scrollWidth - 284)) + 'px'; el.style.top = Math.max(4, y) + 'px';
+    document.body.appendChild(el);
+    let stopped = false; const state = { el, anchor, stop: () => { stopped = true; } }; cur = state;
+    el.querySelector('.holo-x').addEventListener('click', (e) => { e.stopPropagation(); close(); });
+    let T; try { T = await loadThree(); } catch (e) { close(); return; }
+    if (stopped) return;
+    const cv = el.querySelector('canvas');
+    const ren = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.setSize(240, 240, false); ren.setClearColor(0x000000, 0);
+    const scene = new T.Scene(); const cam = new T.PerspectiveCamera(34, 1, 0.1, 100); cam.position.set(0, 0, kind === 'angenent' ? 15 : 13);
+    const uni = { t: { value: 0 } };
+    const mat = new T.ShaderMaterial({ uniforms: uni, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: T.DoubleSide });
+    const wire = new T.MeshBasicMaterial({ color: 0x8c5f3a, wireframe: true, transparent: true, opacity: 0.2, depthWrite: false });
+    const grp = new T.Group(); grp.add(new T.Mesh(geom(T, kind), mat)); grp.add(new T.Mesh(geom(T, kind, true), wire));
+    grp.rotation.x = kind === 'plane' ? -1.1 : (kind === 'angenent' ? 1.05 : 0.55); scene.add(grp);
+    let drag = null, auto = true;
+    cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; auto = false; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (!drag) return; grp.rotation.y += (e.clientX - drag[0]) * 0.012; grp.rotation.x += (e.clientY - drag[1]) * 0.012; drag = [e.clientX, e.clientY]; });
+    cv.addEventListener('pointerup', () => { drag = null; });
+    const t0 = performance.now();
+    const loop = () => { if (stopped) { ren.dispose(); return; } const t = (performance.now() - t0) / 1000; uni.value = t; uni.t.value = t; if (auto) grp.rotation.y = t * 0.6; grp.position.y = 0.18 * Math.sin(t * 1.6); ren.render(scene, cam); requestAnimationFrame(loop); };
+    loop();
+  };
+  window.__holo = open;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.v3d-btn');
+    if (b) { e.preventDefault(); e.stopPropagation(); open(b.closest('li').querySelector('svg') || b, b.dataset.v3d); return; }
+    if (cur && !e.target.closest('.holo')) close();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 })();
 </script>
 </body>

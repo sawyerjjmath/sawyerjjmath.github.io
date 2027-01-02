@@ -132,6 +132,15 @@
   .row > summary:hover { background: var(--box); }
   .r-title { color: var(--strong); line-height: 1.35; }
   .r-sub { display: block; font-size: 0.8em; color: #7a7064; margin-top: 1px; }
+  .pchip { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; color: #fff !important; font-size: 11px; font-weight: 600; line-height: 1; text-decoration: none !important; margin: 0 3px 0 0; vertical-align: middle; font-family: inherit; }
+  .pchip:hover { filter: brightness(1.15); }
+  .pchip.pA { background: #7a4f2a; } .pchip.pB { background: #2f6690; } .pchip.pC { background: #6a4c93; } .pchip.pD { background: #2e7d5b; }
+  .pchip.pE { background: #b5543c; } .pchip.pF { background: #8a6d1f; } .pchip.pG { background: #9c3d6e; }
+  .r-papers { display: block; margin-top: 4px; font-size: 0.78em; color: #7a7064; }
+  .r-papers .lbl { margin-right: 5px; }
+  .pattacks { display: block; font-size: 0.83em; color: #7a7064; margin-top: 3px; }
+  .pattacks a { margin-right: 8px; }
+  .pletter .pchip { width: 24px; height: 24px; font-size: 13px; }
   .r-tag { display: inline-block; font-size: 0.68em; padding: 0 6px; margin-left: 6px; border-radius: 8px; background: var(--head); color: #fff; vertical-align: 2px; letter-spacing: 0.3px; }
   .r-now { font-size: 0.88em; color: #4a443c; line-height: 1.5; }
 
@@ -263,7 +272,7 @@
 
     <details class="paper" id="paper-A">
       <summary>
-        <span class="pletter">A</span><span class="ptitle">Closed self-shrinkers from isoparametric hypersurfaces</span>
+        <span class="pletter"><span class="pchip pA" aria-hidden="true">A</span></span><span class="ptitle">Closed self-shrinkers from isoparametric hypersurfaces</span>
         <span class="pmeta">Submitted to arXiv · <a href="https://doi.org/10.5281/zenodo.25822517">code on Zenodo</a> · computer-assisted · with code and data</span>
       </summary>
       <div class="pbody">
@@ -297,7 +306,7 @@
 
     <details class="paper" id="paper-B">
       <summary>
-        <span class="pletter">B</span><span class="ptitle">A compact embedded genus-three self-shrinker with tetrahedral symmetry</span>
+        <span class="pletter"><span class="pchip pB" aria-hidden="true">B</span></span><span class="ptitle">A compact embedded genus-three self-shrinker with tetrahedral symmetry</span>
         <span class="pmeta">Submitted to arXiv · <a href="https://doi.org/10.5281/zenodo.25822478">code on Zenodo</a> · computer-assisted · with code and data</span>
       </summary>
       <div class="pbody">
@@ -319,7 +328,7 @@
 
     <details class="paper" id="paper-C">
       <summary>
-        <span class="pletter">C</span><span class="ptitle">Embedded \(O(p)\times O(q)\)-invariant self-shrinkers: uniqueness of the round sphere for \(p,q\in\{2,3\}\) and \(p=q=4\), and nonexistence of \(S^2\times S^1\)</span>
+        <span class="pletter"><span class="pchip pC" aria-hidden="true">C</span></span><span class="ptitle">Embedded \(O(p)\times O(q)\)-invariant self-shrinkers: uniqueness of the round sphere for \(p,q\in\{2,3\}\) and \(p=q=4\), and nonexistence of \(S^2\times S^1\)</span>
         <span class="pmeta">Preprint in preparation · computer-assisted · with code and data</span>
       </summary>
       <div class="pbody">
@@ -347,7 +356,7 @@
 
     <details class="paper" id="paper-D">
       <summary>
-        <span class="pletter">D</span><span class="ptitle">Ends, degenerations and low entropy for self-shrinkers in \(\mathbb R^3\)</span>
+        <span class="pletter"><span class="pchip pD" aria-hidden="true">D</span></span><span class="ptitle">Ends, degenerations and low entropy for self-shrinkers in \(\mathbb R^3\)</span>
         <span class="pmeta">Preprint in preparation · proofs by hand</span>
       </summary>
       <div class="pbody">
@@ -379,7 +388,7 @@
 
     <details class="paper" id="paper-E">
       <summary>
-        <span class="pletter">E</span><span class="ptitle">Rigidity of genus-one self-shrinkers</span>
+        <span class="pletter"><span class="pchip pE" aria-hidden="true">E</span></span><span class="ptitle">Rigidity of genus-one self-shrinkers</span>
         <span class="pmeta">Preprint in preparation · partly computer-assisted · with code and data · builds on Paper D</span>
       </summary>
       <div class="pbody">
@@ -405,7 +414,7 @@
 
     <details class="paper" id="paper-F">
       <summary>
-        <span class="pletter">F</span><span class="ptitle">Closed self-shrinkers that are sphere bundles over focal submanifolds of isoparametric hypersurfaces</span>
+        <span class="pletter"><span class="pchip pF" aria-hidden="true">F</span></span><span class="ptitle">Closed self-shrinkers that are sphere bundles over focal submanifolds of isoparametric hypersurfaces</span>
         <span class="pmeta">Preprint in preparation · computer-assisted · with code and data · extends Paper A</span>
       </summary>
       <div class="pbody">
@@ -436,7 +445,7 @@
 
     <details class="paper" id="paper-G">
       <summary>
-        <span class="pletter">G</span><span class="ptitle">Compact embedded Platonic self-shrinkers of genus five and eleven</span>
+        <span class="pletter"><span class="pchip pG" aria-hidden="true">G</span></span><span class="ptitle">Compact embedded Platonic self-shrinkers of genus five and eleven</span>
         <span class="pmeta">Preprint in preparation · computer-assisted · with code and data · extends Paper B</span>
       </summary>
       <div class="pbody">
@@ -983,21 +992,25 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   const ki = (st, ic, lab, mine) => `<span class="key-it"><svg viewBox="0 0 48 48" aria-hidden="true">${icon({ status: st, icon: ic }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>${lab}</span>`;
   let h = `<div class="key"><h4>How to read the board</h4>` +
     `<div class="key-row"><b>Progress track</b><span class="key-it">${dots(3)}</span><span>Four stages, left to right: examples known → existence proved → partly classified → fully classified. Filled dots are the stages reached, each in its stage’s colour (the same colours as the bar above); the label under the track names the current one.</span></div>` +
-    `<div class="key-row"><b>Paper tag</b><span class="key-it"><span class="r-tag">D·E</span></span><span>This series of papers (A–G) added new results to this part.</span></div>` +
+    `<div class="key-row"><b>Paper icons</b><span class="key-it">${'ABCDEFG'.split('').map(p => `<a class="pchip p${p}" href="#paper-${p}" data-paper="${p}" title="Paper ${p}">${p}</a>`).join('')}</span><span>Each paper in this series (A–G) has its own coloured icon. A row shows the icons of the papers that attack that part of the problem; click one to jump to the paper.</span></div>` +
     `<div class="key-row"><b>Icons</b>` + ki('proved', 'circle', 'solid circle: proved') + ki('numerical', 'circle', 'dashed circle: not proved (numerical only)') + ki('open', 'question', 'open question') + ki('theorem', 'theorem', 'general theorem') +
-    `<span class="key-it"><span class="r-tag" style="font-size:0.72em">E</span>letter: from Paper E of this series</span></div>` +
+    `<span class="key-it"><span class="pchip pE" style="width:auto;height:13px;border-radius:7px;font-size:9px;padding:0 3px">E</span>letter on an icon: result from Paper E</span></div>` +
     `<div class="key-row"><b></b><span>Each icon is one known shrinker, family, theorem or open question in that part. Click a row or an icon for details and references.</span></div></div>`;
   h += `<div class="board-head"><span>Part of the problem</span><span class="steps-h">${['Examples', 'Existence', 'Partial', 'Complete'].map(s => `<span>${s}</span>`).join('')}</span><span>Where it stands</span></div>`;
   for (const g of GROUPS) {
     h += `<div class="group-h">${g.title}</div>`;
     for (const id of g.rows) {
       const r = ROWS[id];
-      const tag = r.series ? `<span class="r-tag" title="new results in Paper${r.series.length > 1 ? 's' : ''} ${r.series.split('').join(' and ')}">${r.series.split('').join('·')}</span>` : '';
+      const PCOL = { A: '#7a4f2a', B: '#2f6690', C: '#6a4c93', D: '#2e7d5b', E: '#b5543c', F: '#8a6d1f', G: '#9c3d6e' };
+      const pbg = (ser) => { const L = ser.split(''); if (L.length === 1) return PCOL[L[0]]; const w = 100 / L.length; return 'linear-gradient(90deg,' + L.map((c, i) => `${PCOL[c]} ${i * w}%,${PCOL[c]} ${(i + 1) * w}%`).join(',') + ')'; };
+      const chip = (p) => `<a class="pchip p${p}" href="#paper-${p}" data-paper="${p}" title="Paper ${p}: ${((typeof R !== 'undefined' && R[p]) || [])[1] || ''}">${p}</a>`;
+      const tag = '';
+      const attackers = r.series ? `<span class="r-papers"><span class="lbl">Papers on this part:</span>${r.series.split('').map(chip).join('')}</span>` : '';
       const items = ENTRIES[id].map(eid => N.find(x => x.id === eid)).filter(Boolean);
-      const strip = `<span class="r-icons">` + items.map(x => `<span class="ic" data-entry="${x.id}" title="${plain(x.name)}: ${STLAB[x.status]}">${icon(x)}${x.series ? `<b>${x.series.split('').join('')}</b>` : ''}</span>`).join('') + `</span>`;
-      h += `<details class="row" id="row-${id}"><summary><span class="r-title">${r.title}${tag}<span class="r-sub">${r.sub}</span>${strip}</span>${steps(r)}<span class="r-now">${r.now}</span></summary><div class="row-body">`;
+      const strip = `<span class="r-icons">` + items.map(x => `<span class="ic" data-entry="${x.id}" title="${plain(x.name)}: ${STLAB[x.status]}">${icon(x)}${x.series ? `<b style="background:${pbg(x.series)}">${x.series}</b>` : ''}</span>`).join('') + `</span>`;
+      h += `<details class="row" id="row-${id}"><summary><span class="r-title">${r.title}${tag}<span class="r-sub">${r.sub}</span>${attackers}${strip}</span>${steps(r)}<span class="r-now">${r.now}</span></summary><div class="row-body">`;
       const known = items.filter(x => x.status !== 'open'), open = items.filter(x => x.status === 'open' || x.open);
-      h += `<div><h5>What is known</h5><ul class="known">` + known.map(x => `<li class="k-${x.status}" id="e-${x.id}">${icon(x)}<b>${x.name}</b><span class="tag${x.series ? ' mine' : ''}">${TAG[x.status]}${x.series ? ' · Paper ' + x.series.split('').join(', ') : ''}</span><br>${x.known || ''}${x.facts && x.facts.Entropy ? ` Entropy ${x.facts.Entropy}.` : ''}<span class="refs">${(x.refs || []).map(refLink).filter(Boolean).join(' · ')}</span></li>`).join('') + `</ul></div>`;
+      h += `<div><h5>What is known</h5><ul class="known">` + known.map(x => `<li class="k-${x.status}" id="e-${x.id}">${icon(x)}<b>${x.name}</b><span class="tag${x.series ? ' mine' : ''}">${TAG[x.status]}${x.series ? ' · ' + x.series.split('').map(chip).join('') : ''}</span><br>${x.known || ''}${x.facts && x.facts.Entropy ? ` Entropy ${x.facts.Entropy}.` : ''}<span class="refs">${(x.refs || []).map(refLink).filter(Boolean).join(' · ')}</span></li>`).join('') + `</ul></div>`;
       h += `<div><h5>Next milestone</h5><p class="open-q">${r.next}</p>`;
       const qs = open.filter(x => !/open$/.test(x.id) && x.open);
       if (qs.length) h += `<h5>Open questions</h5>` + qs.map(x => x.status === 'open'
@@ -1011,6 +1024,18 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   const board = document.getElementById('board');
   board.innerHTML = h + `<p class="board-note">Statements are summaries with references; the papers are authoritative. Click a row for details.</p>`;
   board.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => { const el = document.getElementById(a.dataset.open); if (el) el.open = true; }));
+  document.querySelectorAll('a.pchip[data-paper]').forEach(a => a.addEventListener('click', (e) => { e.stopPropagation(); const el = document.getElementById('paper-' + a.dataset.paper); if (el) { el.open = true; } }));
+  for (const L of 'ABCDEFG') {
+    const card = document.getElementById('paper-' + L); if (!card) continue;
+    const rows = Object.keys(ROWS).filter(id => (ROWS[id].series || '').includes(L));
+    if (!rows.length) continue;
+    const meta = card.querySelector('summary .pmeta');
+    const span = document.createElement('span'); span.className = 'pattacks';
+    span.innerHTML = 'Attacks: ' + rows.map(id => `<a href="#row-${id}" data-row="${id}">${ROWS[id].title}</a>`).join(' · ');
+    (meta || card.querySelector('summary')).after(span);
+    span.querySelectorAll('a').forEach(a => a.addEventListener('click', (e) => { e.stopPropagation(); const r = document.getElementById('row-' + a.dataset.row); if (r) { r.open = true; } }));
+  }
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
   board.querySelectorAll('.ic').forEach(ic => ic.addEventListener('click', (e) => {
     e.preventDefault(); e.stopPropagation();
     const row = ic.closest('details'); row.open = true;

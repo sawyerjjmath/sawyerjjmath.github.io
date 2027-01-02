@@ -158,14 +158,25 @@
   .key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 5px 0; }
   .key-row > b { font-weight: normal; color: var(--strong); min-width: 7.5em; }
   .since { display: inline-block; font-size: 0.82em; color: #7a7064; background: #f3ece2; border-radius: 8px; padding: 0 7px; margin-left: 2px; }
-  .v3d-btn { font: inherit; font-size: 0.78em; margin-left: 6px; padding: 0 8px; border: 1px solid var(--btn-border); border-radius: 10px; background: #fff; color: var(--link); cursor: pointer; }
-  .v3d { margin: 8px 0 4px; border: 1px solid var(--rule); border-radius: 6px; background: #faf6ef; }
-  .v3d canvas { display: block; width: 100%; height: 260px; cursor: grab; touch-action: none; }
-  .v3d .v3d-cap { font-size: 0.8em; color: #7a7064; padding: 4px 8px 6px; }
   .pcite { display: block; font-size: 0.83em; color: #7a7064; margin: 2px 0 10px; }
   .pcite button { font: inherit; font-size: 0.95em; margin-left: 6px; padding: 0 8px; border: 1px solid var(--btn-border); border-radius: 10px; background: #fff; color: var(--link); cursor: pointer; }
   .pcite .copied { margin-left: 8px; color: #2e7d5b; }
   .updated { font-size: 0.82em; color: #7a7064; margin-top: 6px; }
+  .v3d-btn { font: inherit; font-size: 0.72em; letter-spacing: 0.5px; margin-left: 6px; padding: 0 7px; border: 1px solid #7fd8f0; border-radius: 10px; background: #0f2530; color: #9ff0ff; cursor: pointer; box-shadow: 0 0 6px rgba(90,220,255,.45); }
+  .r-icons .ic.has3d::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(90,220,255,.55), 0 0 7px rgba(90,220,255,.55); pointer-events: none; }
+  .holo { position: absolute; z-index: 1000; width: 280px; height: 330px; transform-origin: 50% 100%; animation: holoIn .5s cubic-bezier(.18,.9,.3,1.25) both; pointer-events: none; }
+  .holo.out { animation: holoOut .28s ease-in both; }
+  .holo-glass { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, rgba(18,48,62,.92), rgba(6,18,26,.88) 62%, rgba(6,18,26,0) 72%); box-shadow: 0 0 24px rgba(90,220,255,.35) inset; pointer-events: auto; }
+  .holo canvas { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; cursor: grab; touch-action: none; pointer-events: auto; filter: drop-shadow(0 0 6px rgba(110,230,255,.8)); }
+  .holo-scan { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; border-radius: 50%; background: repeating-linear-gradient(0deg, rgba(120,235,255,.10) 0 1px, transparent 1px 4px); mix-blend-mode: screen; animation: scan 3s linear infinite; pointer-events: none; }
+  .holo-beam { position: absolute; left: 50%; bottom: 0; width: 220px; height: 100px; transform: translateX(-50%); background: linear-gradient(0deg, rgba(110,230,255,.75), rgba(110,230,255,0)); clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0); filter: blur(1.5px); animation: flick 2.4s infinite; pointer-events: none; }
+  .holo-ring { position: absolute; left: 50%; bottom: 88px; width: 170px; height: 26px; transform: translateX(-50%); border-radius: 50%; border: 1px solid rgba(120,235,255,.6); box-shadow: 0 0 10px rgba(120,235,255,.6); pointer-events: none; }
+  .holo-x { position: absolute; right: 24px; top: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(120,235,255,.7); background: rgba(6,18,26,.8); color: #9ff0ff; font: 14px/20px sans-serif; text-align: center; cursor: pointer; pointer-events: auto; padding: 0; }
+  @keyframes holoIn { 0% { transform: scale(.04) translateY(40px); opacity: 0; filter: blur(8px) brightness(3); } 55% { opacity: 1; } 100% { transform: none; filter: none; } }
+  @keyframes holoOut { to { transform: scale(.04) translateY(40px); opacity: 0; filter: blur(8px) brightness(3); } }
+  @keyframes scan { from { background-position: 0 0; } to { background-position: 0 40px; } }
+  @keyframes flick { 0%, 100% { opacity: .75; } 48% { opacity: .55; } 50% { opacity: .9; } 52% { opacity: .6; } }
+  @media (prefers-reduced-motion: reduce) { .holo, .holo.out, .holo-scan, .holo-beam { animation: none; } }
   .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 0.85em; color: #6b6257; margin: 0 0 12px; }
   .legend .key-it svg { width: 20px; height: 20px; }
   .key-it { display: inline-flex; align-items: center; gap: 6px; }
@@ -1062,10 +1073,10 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       if (nO) capParts.push(`${nO} open question${nO > 1 ? 's' : ''}`);
       const capLead = r.stage === 4 ? 'The complete list: ' : (r.stage >= 1 ? 'Known so far (there may be others): ' : '');
       const cap = capParts.length ? `<span class="r-cap">${capLead}${capParts.join(' · ')}</span>` : '';
-      const strip = cap + `<span class="r-icons">` + items.map(x => `<span class="icw"><span class="ic" data-entry="${x.id}" title="${plain(x.name)}: ${STLAB[x.status]}">${icon(x)}${x.series ? `<b style="background:${pbg(x.series)}">${x.series}</b>` : ''}</span><span class="icn">${x.status === 'open' ? 'open question' : x.name}</span></span>`).join('') + `</span>`;
+      const strip = cap + `<span class="r-icons">` + items.map(x => `<span class="icw"><span class="ic${V3D[x.id] ? ' has3d' : ''}" data-entry="${x.id}" title="${plain(x.name)}: ${STLAB[x.status]}">${icon(x)}${x.series ? `<b style="background:${pbg(x.series)}">${x.series}</b>` : ''}</span><span class="icn">${x.status === 'open' ? 'open question' : x.name}</span></span>`).join('') + `</span>`;
       h += `<details class="row" id="row-${id}"><summary><span class="r-title">${r.title}${tag}<span class="r-sub">${r.sub}</span>${attackers}${strip}</span>${steps(r)}<span class="r-now">${r.now}</span></summary><div class="row-body">`;
       const known = items.filter(x => x.status !== 'open'), open = items.filter(x => x.status === 'open' || x.open);
-      h += `<div><h5>What is known</h5><ul class="known">` + known.map(x => `<li class="k-${x.status}" id="e-${x.id}">${icon(x)}<b>${x.name}</b>${V3D[x.id] ? ` <button type="button" class="v3d-btn" data-v3d="${V3D[x.id]}">View in 3D</button>` : ''}<span class="tag${x.series ? ' mine' : ''}">${TAG[x.status]}${x.series ? ' · ' + x.series.split('').map(chip).join('') : ''}</span><br>${x.known || ''}${x.facts && x.facts.Entropy ? ` Entropy ${x.facts.Entropy}.` : ''}<span class="refs">${(x.refs || []).map(refLink).filter(Boolean).join(' · ')}</span></li>`).join('') + `</ul></div>`;
+      h += `<div><h5>What is known</h5><ul class="known">` + known.map(x => `<li class="k-${x.status}" id="e-${x.id}">${icon(x)}<b>${x.name}</b>${V3D[x.id] ? ` <button type="button" class="v3d-btn" data-v3d="${V3D[x.id]}" aria-label="Show ${plain(x.name)} in 3D">3D</button>` : ''}<span class="tag${x.series ? ' mine' : ''}">${TAG[x.status]}${x.series ? ' · ' + x.series.split('').map(chip).join('') : ''}</span><br>${x.known || ''}${x.facts && x.facts.Entropy ? ` Entropy ${x.facts.Entropy}.` : ''}<span class="refs">${(x.refs || []).map(refLink).filter(Boolean).join(' · ')}</span></li>`).join('') + `</ul></div>`;
       h += `<div><h5>Next milestone</h5><p class="open-q">${r.next}</p>`;
       const qs = open.filter(x => !/open$/.test(x.id) && x.open);
       if (qs.length) h += `<h5>Open questions</h5>` + qs.map(x => x.status === 'open'
@@ -1118,6 +1129,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
   board.querySelectorAll('.ic').forEach(ic => ic.addEventListener('click', (e) => {
     e.preventDefault(); e.stopPropagation();
+    if (V3D[ic.dataset.entry] && window.__holo) { window.__holo(ic, V3D[ic.dataset.entry]); return; }
     const row = ic.closest('details'); row.open = true;
     const li = document.getElementById('e-' + ic.dataset.entry);
     if (li) { li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash'); }
@@ -1131,47 +1143,58 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
 <script>
 (() => {
   const PROF = [[0.0, 3.31471], [0.02085, 3.31441], [0.04169, 3.31353], [0.0625, 3.31206], [0.08325, 3.31], [0.10394, 3.30736], [0.12454, 3.30414], [0.14505, 3.30034], [0.16545, 3.29598], [0.18571, 3.29105], [0.20583, 3.28557], [0.2258, 3.27953], [0.24559, 3.27295], [0.2652, 3.26584], [0.2846, 3.25821], [0.3038, 3.25006], [0.32278, 3.24141], [0.34152, 3.23226], [0.36002, 3.22263], [0.37827, 3.21253], [0.39625, 3.20197], [0.41397, 3.19096], [0.4314, 3.17951], [0.44855, 3.16764], [0.4654, 3.15536], [0.48196, 3.14267], [0.49821, 3.1296], [0.51415, 3.11615], [0.52978, 3.10234], [0.54508, 3.08817], [0.56007, 3.07367], [0.57474, 3.05884], [0.58908, 3.04369], [0.60309, 3.02824], [0.61677, 3.0125], [0.63012, 2.99648], [0.64314, 2.98019], [0.65583, 2.96364], [0.66819, 2.94684], [0.68022, 2.9298], [0.69193, 2.91254], [0.7033, 2.89506], [0.71435, 2.87737], [0.72507, 2.85948], [0.73548, 2.8414], [0.74556, 2.82314], [0.75532, 2.80471], [0.76477, 2.78612], [0.77391, 2.76737], [0.78273, 2.74847], [0.79125, 2.72944], [0.79947, 2.71027], [0.80738, 2.69097], [0.815, 2.67155], [0.82232, 2.65202], [0.82935, 2.63239], [0.83609, 2.61265], [0.84255, 2.59282], [0.84873, 2.5729], [0.85463, 2.5529], [0.86026, 2.53281], [0.86561, 2.51266], [0.8707, 2.49243], [0.87553, 2.47214], [0.8801, 2.45179], [0.8844, 2.43138], [0.88846, 2.41092], [0.89227, 2.39042], [0.89583, 2.36987], [0.89914, 2.34927], [0.90222, 2.32865], [0.90505, 2.30798], [0.90766, 2.28729], [0.91003, 2.26657], [0.91218, 2.24582], [0.9141, 2.22505], [0.91579, 2.20427], [0.91727, 2.18346], [0.91853, 2.16264], [0.91958, 2.14181], [0.92042, 2.12097], [0.92104, 2.10013], [0.92146, 2.07927], [0.92168, 2.05842], [0.9217, 2.03756], [0.92151, 2.01671], [0.92113, 1.99585], [0.92055, 1.975], [0.91978, 1.95416], [0.91882, 1.93333], [0.91767, 1.9125], [0.91633, 1.89169], [0.9148, 1.87089], [0.91309, 1.8501], [0.9112, 1.82933], [0.90913, 1.80858], [0.90687, 1.78784], [0.90444, 1.76713], [0.90183, 1.74644], [0.89905, 1.72577], [0.89609, 1.70512], [0.89296, 1.6845], [0.88965, 1.66391], [0.88617, 1.64334], [0.88252, 1.62281], [0.8787, 1.60231], [0.8747, 1.58183], [0.87054, 1.5614], [0.86621, 1.54099], [0.86171, 1.52063], [0.85704, 1.5003], [0.8522, 1.48001], [0.8472, 1.45977], [0.84202, 1.43956], [0.83668, 1.4194], [0.83117, 1.39929], [0.82548, 1.37922], [0.81963, 1.3592], [0.81361, 1.33923], [0.80741, 1.31932], [0.80105, 1.29946], [0.79451, 1.27965], [0.7878, 1.2599], [0.78091, 1.24022], [0.77385, 1.22059], [0.7666, 1.20103], [0.75918, 1.18154], [0.75158, 1.16212], [0.74379, 1.14277], [0.73582, 1.1235], [0.72767, 1.1043], [0.71932, 1.08519], [0.71078, 1.06616], [0.70205, 1.04722], [0.69312, 1.02837], [0.68399, 1.00962], [0.67465, 0.99097], [0.66511, 0.97242], [0.65536, 0.95399], [0.64539, 0.93566], [0.63521, 0.91746], [0.6248, 0.89939], [0.61417, 0.88145], [0.60331, 0.86364], [0.59221, 0.84599], [0.58086, 0.82848], [0.56928, 0.81114], [0.55744, 0.79397], [0.54534, 0.77698], [0.53298, 0.76018], [0.52034, 0.74359], [0.50744, 0.7272], [0.49425, 0.71105], [0.48077, 0.69513], [0.467, 0.67947], [0.45293, 0.66407], [0.43855, 0.64897], [0.42385, 0.63417], [0.40884, 0.61969], [0.3935, 0.60556], [0.37783, 0.59179], [0.36183, 0.57842], [0.34549, 0.56546], [0.32881, 0.55294], [0.31179, 0.54089], [0.29442, 0.52933], [0.27672, 0.51831], [0.25868, 0.50785], [0.2403, 0.49798], [0.22161, 0.48874], [0.2026, 0.48015], [0.1833, 0.47226], [0.16371, 0.46509], [0.14387, 0.45868], [0.12378, 0.45305], [0.10349, 0.44824], [0.08302, 0.44427], [0.0624, 0.44116], [0.04166, 0.43892], [0.02085, 0.43757], [0.0, 0.43712], [-0.02085, 0.43757], [-0.04166, 0.43892], [-0.0624, 0.44116], [-0.08302, 0.44427], [-0.10349, 0.44824], [-0.12378, 0.45305], [-0.14387, 0.45868], [-0.16371, 0.46509], [-0.1833, 0.47226], [-0.2026, 0.48015], [-0.22161, 0.48874], [-0.2403, 0.49798], [-0.25868, 0.50785], [-0.27672, 0.51831], [-0.29442, 0.52933], [-0.31179, 0.54089], [-0.32881, 0.55294], [-0.34549, 0.56546], [-0.36183, 0.57842], [-0.37783, 0.59179], [-0.3935, 0.60556], [-0.40884, 0.61969], [-0.42385, 0.63417], [-0.43855, 0.64897], [-0.45293, 0.66407], [-0.467, 0.67947], [-0.48077, 0.69513], [-0.49425, 0.71105], [-0.50744, 0.7272], [-0.52034, 0.74359], [-0.53298, 0.76018], [-0.54534, 0.77698], [-0.55744, 0.79397], [-0.56928, 0.81114], [-0.58086, 0.82848], [-0.59221, 0.84599], [-0.60331, 0.86364], [-0.61417, 0.88145], [-0.6248, 0.89939], [-0.63521, 0.91746], [-0.64539, 0.93566], [-0.65536, 0.95399], [-0.66511, 0.97242], [-0.67465, 0.99097], [-0.68399, 1.00962], [-0.69312, 1.02837], [-0.70205, 1.04722], [-0.71078, 1.06616], [-0.71932, 1.08519], [-0.72767, 1.1043], [-0.73582, 1.1235], [-0.74379, 1.14277], [-0.75158, 1.16212], [-0.75918, 1.18154], [-0.7666, 1.20103], [-0.77385, 1.22059], [-0.78091, 1.24022], [-0.7878, 1.2599], [-0.79451, 1.27965], [-0.80105, 1.29946], [-0.80741, 1.31932], [-0.81361, 1.33923], [-0.81963, 1.3592], [-0.82548, 1.37922], [-0.83117, 1.39929], [-0.83668, 1.4194], [-0.84202, 1.43956], [-0.8472, 1.45977], [-0.8522, 1.48001], [-0.85704, 1.5003], [-0.86171, 1.52063], [-0.86621, 1.54099], [-0.87054, 1.5614], [-0.8747, 1.58183], [-0.8787, 1.60231], [-0.88252, 1.62281], [-0.88617, 1.64334], [-0.88965, 1.66391], [-0.89296, 1.6845], [-0.89609, 1.70512], [-0.89905, 1.72577], [-0.90183, 1.74644], [-0.90444, 1.76713], [-0.90687, 1.78784], [-0.90913, 1.80858], [-0.9112, 1.82933], [-0.91309, 1.8501], [-0.9148, 1.87089], [-0.91633, 1.89169], [-0.91767, 1.9125], [-0.91882, 1.93333], [-0.91978, 1.95416], [-0.92055, 1.975], [-0.92113, 1.99585], [-0.92151, 2.01671], [-0.9217, 2.03756], [-0.92168, 2.05842], [-0.92146, 2.07927], [-0.92104, 2.10013], [-0.92042, 2.12097], [-0.91958, 2.14181], [-0.91853, 2.16264], [-0.91727, 2.18346], [-0.91579, 2.20427], [-0.9141, 2.22505], [-0.91218, 2.24582], [-0.91003, 2.26657], [-0.90766, 2.28729], [-0.90505, 2.30798], [-0.90222, 2.32865], [-0.89914, 2.34927], [-0.89583, 2.36987], [-0.89227, 2.39042], [-0.88846, 2.41092], [-0.8844, 2.43138], [-0.8801, 2.45179], [-0.87553, 2.47214], [-0.8707, 2.49243], [-0.86561, 2.51266], [-0.86026, 2.53281], [-0.85463, 2.5529], [-0.84873, 2.5729], [-0.84255, 2.59282], [-0.83609, 2.61265], [-0.82935, 2.63239], [-0.82232, 2.65202], [-0.815, 2.67155], [-0.80738, 2.69097], [-0.79947, 2.71027], [-0.79125, 2.72944], [-0.78273, 2.74847], [-0.77391, 2.76737], [-0.76477, 2.78612], [-0.75532, 2.80471], [-0.74556, 2.82314], [-0.73548, 2.8414], [-0.72507, 2.85948], [-0.71435, 2.87737], [-0.7033, 2.89506], [-0.69193, 2.91254], [-0.68022, 2.9298], [-0.66819, 2.94684], [-0.65583, 2.96364], [-0.64314, 2.98019], [-0.63012, 2.99648], [-0.61677, 3.0125], [-0.60309, 3.02824], [-0.58908, 3.04369], [-0.57474, 3.05884], [-0.56007, 3.07367], [-0.54508, 3.08817], [-0.52978, 3.10234], [-0.51415, 3.11615], [-0.49821, 3.1296], [-0.48196, 3.14267], [-0.4654, 3.15536], [-0.44855, 3.16764], [-0.4314, 3.17951], [-0.41397, 3.19096], [-0.39625, 3.20197], [-0.37827, 3.21253], [-0.36002, 3.22263], [-0.34152, 3.23226], [-0.32278, 3.24141], [-0.3038, 3.25006], [-0.2846, 3.25821], [-0.2652, 3.26584], [-0.24559, 3.27295], [-0.2258, 3.27953], [-0.20583, 3.28557], [-0.18571, 3.29105], [-0.16545, 3.29598], [-0.14505, 3.30034], [-0.12454, 3.30414], [-0.10394, 3.30736], [-0.08325, 3.31], [-0.0625, 3.31206], [-0.04169, 3.31353], [-0.02085, 3.31441]];
-  const CAP = {
-    sphere: 'Round sphere of radius 2, the shrinker \\(S^2\\subset\\mathbb R^3\\). Drag to rotate.',
-    cylinder: 'Round cylinder of radius \\(\\sqrt2\\) (cut off at height \\(\\pm4\\)). Drag to rotate.',
-    plane: 'A plane through the origin (a disc of radius 4 is shown). Drag to rotate.',
-    angenent: 'Angenent torus. The profile is computed numerically here (outer radius 3.3147, inner radius 0.4371); its entropy comes out as 1.85122, matching the published value. Drag to rotate.'
-  };
-  let THREEp = null;
+  let THREEp = null, cur = null;
   const loadThree = () => THREEp || (THREEp = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; sc.onload = () => res(window.THREE); sc.onerror = rej; document.head.appendChild(sc); }));
-  const lathe = (T, pts) => new T.LatheGeometry(pts.map(([z, r]) => new T.Vector2(r, z)), 96);
-  const geom = (T, k) => {
-    if (k === 'sphere') return new T.SphereGeometry(2, 64, 48);
-    if (k === 'cylinder') { const g = new T.CylinderGeometry(Math.SQRT2, Math.SQRT2, 8, 64, 1, true); return g; }
-    if (k === 'plane') return new T.CircleGeometry(4, 64);
-    if (k === 'angenent') { const pts = PROF.concat([PROF[0]]); return lathe(T, pts); }
+  const geom = (T, k, lo) => {
+    const seg = lo ? 28 : 96;
+    if (k === 'sphere') return new T.SphereGeometry(2, lo ? 24 : 64, lo ? 16 : 48);
+    if (k === 'cylinder') return new T.CylinderGeometry(Math.SQRT2, Math.SQRT2, 7, seg, lo ? 10 : 1, true);
+    if (k === 'plane') return new T.CircleGeometry(3.6, lo ? 24 : 64, 0, Math.PI * 2);
+    if (k === 'angenent') { const pts = PROF.concat([PROF[0]]).filter((_, i, a) => !lo || i % 6 === 0 || i === a.length - 1); return new T.LatheGeometry(pts.map(([z, r]) => new T.Vector2(r, z)), seg); }
   };
-  const open = async (btn) => {
-    const li = btn.closest('li'); let box = li.querySelector('.v3d');
-    if (box) { box.remove(); btn.textContent = 'View in 3D'; return; }
-    btn.textContent = 'Hide 3D';
-    box = document.createElement('div'); box.className = 'v3d';
-    box.innerHTML = '<canvas></canvas><div class="v3d-cap">' + CAP[btn.dataset.v3d] + '</div>';
-    li.appendChild(box);
-    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]);
-    let T; try { T = await loadThree(); } catch (e) { box.querySelector('.v3d-cap').textContent = 'The 3D viewer could not load.'; return; }
-    const cv = box.querySelector('canvas'); const W = cv.clientWidth, H = cv.clientHeight;
-    const ren = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.setSize(W, H, false);
-    const scene = new T.Scene(); const cam = new T.PerspectiveCamera(35, W / H, 0.1, 100); cam.position.set(0, 0, 14);
-    scene.add(new T.AmbientLight(0xffffff, 0.55)); const dl = new T.DirectionalLight(0xffffff, 0.75); dl.position.set(4, 6, 8); scene.add(dl);
-    const mat = new T.MeshStandardMaterial({ color: 0xc9a27a, roughness: 0.55, metalness: 0.05, side: T.DoubleSide });
-    const mesh = new T.Mesh(geom(T, btn.dataset.v3d), mat);
-    const grp = new T.Group(); grp.add(mesh); grp.rotation.x = 0.9; grp.rotation.z = 0.3;
-    if (btn.dataset.v3d === 'cylinder' || btn.dataset.v3d === 'angenent') mesh.rotation.x = 0; 
-    scene.add(grp);
+  const VS = `varying vec3 vN; varying vec3 vV; varying float vY;
+    void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz); vY = (modelMatrix*vec4(position,1.0)).y; gl_Position = projectionMatrix*mv; }`;
+  const FS = `uniform float t; varying vec3 vN; varying vec3 vV; varying float vY;
+    void main(){ float f = pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.2); float scan = 0.5+0.5*sin(vY*14.0 - t*5.0);
+      float a = 0.10 + 0.80*f + 0.10*scan; vec3 c = mix(vec3(0.20,0.78,1.0), vec3(0.85,1.0,1.0), f);
+      gl_FragColor = vec4(c*(0.85+0.25*scan), a*(0.92+0.08*sin(t*31.0))); }`;
+  const close = () => { if (!cur) return; const c = cur; cur = null; c.el.classList.add('out'); setTimeout(() => { c.stop(); c.el.remove(); }, 300); };
+  const open = async (anchor, kind) => {
+    if (cur && cur.anchor === anchor) { close(); return; }
+    close();
+    const r = anchor.getBoundingClientRect();
+    const el = document.createElement('div'); el.className = 'holo';
+    el.innerHTML = '<div class="holo-beam"></div><div class="holo-ring"></div><div class="holo-glass"></div><canvas></canvas><div class="holo-scan"></div><button type="button" class="holo-x" aria-label="Close">×</button>';
+    const x = r.left + window.scrollX + r.width / 2 - 140, y = r.top + window.scrollY - 330 + 6;
+    el.style.left = Math.max(4, Math.min(x, document.documentElement.scrollWidth - 284)) + 'px'; el.style.top = Math.max(4, y) + 'px';
+    document.body.appendChild(el);
+    let stopped = false; const state = { el, anchor, stop: () => { stopped = true; } }; cur = state;
+    el.querySelector('.holo-x').addEventListener('click', (e) => { e.stopPropagation(); close(); });
+    let T; try { T = await loadThree(); } catch (e) { close(); return; }
+    if (stopped) return;
+    const cv = el.querySelector('canvas');
+    const ren = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.setSize(240, 240, false); ren.setClearColor(0x000000, 0);
+    const scene = new T.Scene(); const cam = new T.PerspectiveCamera(34, 1, 0.1, 100); cam.position.set(0, 0, kind === 'angenent' ? 15 : 13);
+    const uni = { t: { value: 0 } };
+    const mat = new T.ShaderMaterial({ uniforms: uni, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
+    const wire = new T.MeshBasicMaterial({ color: 0x7fe9ff, wireframe: true, transparent: true, opacity: 0.16, blending: T.AdditiveBlending, depthWrite: false });
+    const grp = new T.Group(); grp.add(new T.Mesh(geom(T, kind), mat)); grp.add(new T.Mesh(geom(T, kind, true), wire));
+    grp.rotation.x = kind === 'plane' ? -1.1 : 0.55; scene.add(grp);
     let drag = null, auto = true;
     cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; auto = false; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', e => { if (!drag) return; grp.rotation.y += (e.clientX - drag[0]) * 0.01; grp.rotation.x += (e.clientY - drag[1]) * 0.01; drag = [e.clientX, e.clientY]; });
+    cv.addEventListener('pointermove', e => { if (!drag) return; grp.rotation.y += (e.clientX - drag[0]) * 0.012; grp.rotation.x += (e.clientY - drag[1]) * 0.012; drag = [e.clientX, e.clientY]; });
     cv.addEventListener('pointerup', () => { drag = null; });
-    const loop = () => { if (!box.isConnected) { ren.dispose(); return; } if (auto) grp.rotation.y += 0.006; ren.render(scene, cam); requestAnimationFrame(loop); };
+    const t0 = performance.now();
+    const loop = () => { if (stopped) { ren.dispose(); return; } const t = (performance.now() - t0) / 1000; uni.value = t; uni.t.value = t; if (auto) grp.rotation.y = t * 0.6; grp.position.y = 0.18 * Math.sin(t * 1.6); ren.render(scene, cam); requestAnimationFrame(loop); };
     loop();
   };
-  document.addEventListener('click', e => { const b = e.target.closest('.v3d-btn'); if (b) { e.preventDefault(); e.stopPropagation(); open(b); } });
+  window.__holo = open;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.v3d-btn');
+    if (b) { e.preventDefault(); e.stopPropagation(); open(b.closest('li').querySelector('svg') || b, b.dataset.v3d); return; }
+    if (cur && !e.target.closest('.holo')) close();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 })();
 </script>
 </body>

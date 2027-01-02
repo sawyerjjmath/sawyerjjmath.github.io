@@ -162,20 +162,22 @@
   .pcite button { font: inherit; font-size: 0.95em; margin-left: 6px; padding: 0 8px; border: 1px solid var(--btn-border); border-radius: 10px; background: #fff; color: var(--link); cursor: pointer; }
   .pcite .copied { margin-left: 8px; color: #2e7d5b; }
   .updated { font-size: 0.82em; color: #7a7064; margin-top: 6px; }
-  .v3d-btn { font: inherit; font-size: 0.72em; letter-spacing: 0.5px; margin-left: 6px; padding: 0 7px; border: 1px solid #7fd8f0; border-radius: 10px; background: #0f2530; color: #9ff0ff; cursor: pointer; box-shadow: 0 0 6px rgba(90,220,255,.45); }
-  .r-icons .ic.has3d::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(90,220,255,.55), 0 0 7px rgba(90,220,255,.55); pointer-events: none; }
+  .v3d-btn { font: inherit; font-size: 0.72em; letter-spacing: 0.4px; margin-left: 6px; padding: 0 7px; border: 1px solid var(--btn-border); border-radius: 10px; background: #fff; color: var(--link); cursor: pointer; }
+  .v3d-btn:hover { border-color: var(--accent); }
+  .r-icons .ic.has3d::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(140,95,58,.45), 0 0 6px rgba(201,162,122,.7); pointer-events: none; }
   .holo { position: absolute; z-index: 1000; width: 280px; height: 330px; transform-origin: 50% 100%; animation: holoIn .5s cubic-bezier(.18,.9,.3,1.25) both; pointer-events: none; }
   .holo.out { animation: holoOut .28s ease-in both; }
-  .holo-glass { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, rgba(18,48,62,.92), rgba(6,18,26,.88) 62%, rgba(6,18,26,0) 72%); box-shadow: 0 0 24px rgba(90,220,255,.35) inset; pointer-events: auto; }
-  .holo canvas { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; cursor: grab; touch-action: none; pointer-events: auto; filter: drop-shadow(0 0 6px rgba(110,230,255,.8)); }
-  .holo-scan { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; border-radius: 50%; background: repeating-linear-gradient(0deg, rgba(120,235,255,.10) 0 1px, transparent 1px 4px); mix-blend-mode: screen; animation: scan 3s linear infinite; pointer-events: none; }
-  .holo-beam { position: absolute; left: 50%; bottom: 0; width: 220px; height: 100px; transform: translateX(-50%); background: linear-gradient(0deg, rgba(110,230,255,.75), rgba(110,230,255,0)); clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0); filter: blur(1.5px); animation: flick 2.4s infinite; pointer-events: none; }
-  .holo-ring { position: absolute; left: 50%; bottom: 88px; width: 170px; height: 26px; transform: translateX(-50%); border-radius: 50%; border: 1px solid rgba(120,235,255,.6); box-shadow: 0 0 10px rgba(120,235,255,.6); pointer-events: none; }
-  .holo-x { position: absolute; right: 24px; top: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(120,235,255,.7); background: rgba(6,18,26,.8); color: #9ff0ff; font: 14px/20px sans-serif; text-align: center; cursor: pointer; pointer-events: auto; padding: 0; }
-  @keyframes holoIn { 0% { transform: scale(.04) translateY(40px); opacity: 0; filter: blur(8px) brightness(3); } 55% { opacity: 1; } 100% { transform: none; filter: none; } }
-  @keyframes holoOut { to { transform: scale(.04) translateY(40px); opacity: 0; filter: blur(8px) brightness(3); } }
+  .holo-glass { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle at 50% 42%, #fffdf8, #f6eee2 58%, #ecdfcc 71%, rgba(236,223,204,0) 72%); box-shadow: 0 6px 22px rgba(91,61,35,.18), 0 0 0 1px rgba(214,206,194,.9) inset; pointer-events: auto; }
+  .holo canvas { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; cursor: grab; touch-action: none; pointer-events: auto; filter: drop-shadow(0 0 5px rgba(201,162,122,.55)); }
+  .holo-scan { position: absolute; left: 20px; top: 0; width: 240px; height: 240px; border-radius: 50%; background: repeating-linear-gradient(0deg, rgba(140,95,58,.07) 0 1px, transparent 1px 4px); animation: scan 3s linear infinite; pointer-events: none; }
+  .holo-beam { position: absolute; left: 50%; bottom: 0; width: 220px; height: 100px; transform: translateX(-50%); background: linear-gradient(0deg, rgba(201,162,122,.6), rgba(201,162,122,0)); clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0); filter: blur(1.5px); animation: flick 2.4s infinite; pointer-events: none; }
+  .holo-ring { position: absolute; left: 50%; bottom: 88px; width: 170px; height: 26px; transform: translateX(-50%); border-radius: 50%; border: 1px solid rgba(140,95,58,.45); box-shadow: 0 0 8px rgba(201,162,122,.6); pointer-events: none; }
+  .holo-x { position: absolute; right: 24px; top: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--btn-border); background: #fff; color: var(--link); font: 14px/20px sans-serif; text-align: center; cursor: pointer; pointer-events: auto; padding: 0; }
+  .holo-x:hover { border-color: var(--accent); }
+  @keyframes holoIn { 0% { transform: scale(.04) translateY(40px); opacity: 0; filter: blur(8px) sepia(1) brightness(1.6); } 55% { opacity: 1; } 100% { transform: none; filter: none; } }
+  @keyframes holoOut { to { transform: scale(.04) translateY(40px); opacity: 0; filter: blur(8px) brightness(1.6); } }
   @keyframes scan { from { background-position: 0 0; } to { background-position: 0 40px; } }
-  @keyframes flick { 0%, 100% { opacity: .75; } 48% { opacity: .55; } 50% { opacity: .9; } 52% { opacity: .6; } }
+  @keyframes flick { 0%, 100% { opacity: .8; } 48% { opacity: .6; } 50% { opacity: .9; } 52% { opacity: .65; } }
   @media (prefers-reduced-motion: reduce) { .holo, .holo.out, .holo-scan, .holo-beam { animation: none; } }
   .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 0.85em; color: #6b6257; margin: 0 0 12px; }
   .legend .key-it svg { width: 20px; height: 20px; }
@@ -1156,8 +1158,8 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz); vY = (modelMatrix*vec4(position,1.0)).y; gl_Position = projectionMatrix*mv; }`;
   const FS = `uniform float t; varying vec3 vN; varying vec3 vV; varying float vY;
     void main(){ float f = pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.2); float scan = 0.5+0.5*sin(vY*14.0 - t*5.0);
-      float a = 0.10 + 0.80*f + 0.10*scan; vec3 c = mix(vec3(0.20,0.78,1.0), vec3(0.85,1.0,1.0), f);
-      gl_FragColor = vec4(c*(0.85+0.25*scan), a*(0.92+0.08*sin(t*31.0))); }`;
+      float a = 0.16 + 0.72*f + 0.08*scan; vec3 c = mix(vec3(0.82,0.66,0.48), vec3(0.36,0.24,0.14), f);
+      gl_FragColor = vec4(c*(0.94+0.08*scan), a*(0.95+0.05*sin(t*31.0))); }`;
   const close = () => { if (!cur) return; const c = cur; cur = null; c.el.classList.add('out'); setTimeout(() => { c.stop(); c.el.remove(); }, 300); };
   const open = async (anchor, kind) => {
     if (cur && cur.anchor === anchor) { close(); return; }
@@ -1176,10 +1178,10 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     const ren = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.setSize(240, 240, false); ren.setClearColor(0x000000, 0);
     const scene = new T.Scene(); const cam = new T.PerspectiveCamera(34, 1, 0.1, 100); cam.position.set(0, 0, kind === 'angenent' ? 15 : 13);
     const uni = { t: { value: 0 } };
-    const mat = new T.ShaderMaterial({ uniforms: uni, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
-    const wire = new T.MeshBasicMaterial({ color: 0x7fe9ff, wireframe: true, transparent: true, opacity: 0.16, blending: T.AdditiveBlending, depthWrite: false });
+    const mat = new T.ShaderMaterial({ uniforms: uni, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: T.DoubleSide });
+    const wire = new T.MeshBasicMaterial({ color: 0x8c5f3a, wireframe: true, transparent: true, opacity: 0.2, depthWrite: false });
     const grp = new T.Group(); grp.add(new T.Mesh(geom(T, kind), mat)); grp.add(new T.Mesh(geom(T, kind, true), wire));
-    grp.rotation.x = kind === 'plane' ? -1.1 : 0.55; scene.add(grp);
+    grp.rotation.x = kind === 'plane' ? -1.1 : (kind === 'angenent' ? 1.05 : 0.55); scene.add(grp);
     let drag = null, auto = true;
     cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; auto = false; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove', e => { if (!drag) return; grp.rotation.y += (e.clientX - drag[0]) * 0.012; grp.rotation.x += (e.clientY - drag[1]) * 0.012; drag = [e.clientX, e.clientY]; });

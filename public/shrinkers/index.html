@@ -119,6 +119,8 @@
   .score-legend b { color: var(--strong); font-weight: normal; font-size: 1.15em; margin-right: 4px; font-variant-numeric: lining-nums; }
   .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
   .score-note { margin: 10px 0 0; font-size: 0.9em; color: var(--soft); }
+  .hint3d { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 8px 12px; font-size: 0.9em; color: #4a433a; background: #fbf6ee; border: 1px solid var(--rule); border-radius: 8px; }
+  .ring-demo { flex: none; width: 18px; height: 18px; border-radius: 50%; background: #f3ece2; box-shadow: 0 0 0 1px rgba(140,95,58,.45), 0 0 6px rgba(201,162,122,.8); }
 
   .board-head, .row > summary { display: grid; grid-template-columns: minmax(0, 1.3fr) 250px minmax(0, 1.5fr); gap: 0 22px; align-items: center; }
   .board-head { font-size: 0.78em; color: var(--faint); letter-spacing: 0.2px; padding: 0 12px 6px 30px; border-bottom: 1.5px solid var(--rule); }
@@ -1050,12 +1052,13 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   document.getElementById('score').innerHTML =
     `<div class="score-bar" role="img" aria-label="${cnt[3]} of ${n} parts fully classified">` + order.map(i => cnt[i] ? `<span style="flex:${cnt[i]};background:${COLS[i]}"></span>` : '').join('') + `</div>` +
     `<div class="score-legend">` + order.map(i => `<span><span class="sw" style="background:${COLS[i]}"></span><b>${cnt[i]}</b>${STAGES[i].toLowerCase()}</span>`).join('') + `</div>` +
-    `<p class="score-note">The problem splits into ${n} parts. Each row below is one part, filled in up to the furthest stage it has reached.</p>`;
+    `<p class="score-note">The problem splits into ${n} parts. Each row below is one part, filled in up to the furthest stage it has reached.</p>` +
+    `<p class="hint3d"><span class="ring-demo" aria-hidden="true"></span><span>Shrinkers with a gold ring can be seen in 3D: click the icon, then drag to turn it. Try the <a href="#row-g1" data-try="angenent">Angenent torus</a>.</span></p>`;
 
   // rows
   const dots = (k) => `<span class="steps" style="--c:var(--st${k})"><span class="fill" style="width:${(k - 1) * 25}%;--bs:${k > 1 ? 300 / (k - 1) : 100}%"></span>${[1, 2, 3, 4].map(j => `<i class="${j <= k ? 'on' : ''}"></i>`).join('')}</span>`;
   const ki = (st, ic, lab, mine) => `<span class="key-it"><svg viewBox="0 0 48 48" aria-hidden="true">${icon({ status: st, icon: ic }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>${lab}</span>`;
-  let h = `<p class="legend">` + ki('proved', 'circle', 'proved') + ki('numerical', 'circle', 'numerical only') + ki('theorem', 'theorem', 'general theorem') + ki('open', 'question', 'open question') + `<span class="key-it">coloured letters: Papers A–G of this series</span></p>`;
+  let h = '';
   for (const g of GROUPS) {
     h += `<div class="group-h">${g.title}</div>`;
     for (const id of g.rows) {
@@ -1107,6 +1110,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur && !document.querySelector('.holo')) { cur = null; setHL(null); } });
   board.addEventListener('click', e => { if (cur && !e.target.closest('details.row.hl')) { cur = null; setHL(null); } });
   board.innerHTML = h + `<p class="board-note">Statements are summaries with references; the papers are authoritative. Click a row for details.</p>`;
+  document.querySelectorAll('[data-try]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); const ic = board.querySelector(`.ic[data-entry="${a.dataset.try}"]`); if (!ic) return; ic.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { if (window.__holo) window.__holo(ic, V3D[a.dataset.try]); }, 650); }));
   board.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => { const el = document.getElementById(a.dataset.open); if (el) el.open = true; }));
   document.querySelectorAll('a.pchip[data-paper]').forEach(a => a.addEventListener('click', (e) => { e.stopPropagation(); const el = document.getElementById('paper-' + a.dataset.paper); if (el) { el.open = true; } }));
   for (const L of 'ABCDEFG') {

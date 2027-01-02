@@ -181,6 +181,25 @@
   .r-icons .ic svg { width: 28px; height: 28px; display: block; }
   .r-icons .ic b { position: absolute; right: -5px; bottom: -3px; font-weight: normal; font-size: 9px; line-height: 13px; min-width: 13px; padding: 0 2px; box-sizing: border-box; text-align: center; border-radius: 7px; background: var(--head); color: #fff; border: 1px solid var(--card); letter-spacing: 0.2px; }
   .r-icons { column-gap: 7px; }
+  .r-icons { align-items: flex-start; row-gap: 6px; }
+  .icw { display: inline-flex; flex-direction: column; align-items: center; width: 74px; }
+  .icw .icn { display: block; margin-top: 3px; font-size: 10px; line-height: 1.25; text-align: center; color: #6b6257; max-width: 74px; overflow-wrap: anywhere; }
+  .r-cap { display: block; margin-top: 6px; font-size: 0.76em; color: #7a7064; font-style: italic; }
+  .glance { background: #f7f1e8; border: 1px solid var(--rule); border-radius: 6px; padding: 12px 16px; margin: 4px 0 22px; }
+  .glance h2 { margin-top: 0; }
+  .glance p { margin: 0; line-height: 1.65; }
+  .hlbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 14px; font-size: 0.88em; color: #5f574d; }
+  .hlbar .pchip { cursor: pointer; border: 0; }
+  .hlbar .pchip.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px currentColor; outline: 2px solid #3b362f; outline-offset: 1px; }
+  .hlbar button.hlclear { font: inherit; font-size: 0.9em; background: none; border: 1px solid var(--btn-border); border-radius: 10px; padding: 0 8px; cursor: pointer; color: #5f574d; }
+  .hlnote { flex-basis: 100%; font-size: 0.92em; color: #7a7064; }
+  details.row.dim { opacity: 0.32; }
+  details.row.hl { box-shadow: inset 4px 0 0 var(--hlc); background: #fbf7f1; }
+  .pstatus { color: var(--head); }
+  .pbody p.pdetails, .pdetails { font-size: 0.86em; color: #7a7064; margin: 0 0 10px; }
+  .pdetails a.showboard { margin-left: 6px; }
+  details.precise { margin-top: 8px; }
+  details.precise > summary { cursor: pointer; color: var(--link); font-size: 0.92em; }
   .known li.k-classified::before { background: var(--st4); }
   .known li.k-numerical::before { background: none; border: 1px dashed var(--st3); box-sizing: border-box; }
   .known li.k-theorem::before { border-radius: 1px; background: var(--f-ink); }
@@ -258,6 +277,17 @@
 
 
 
+  <section class="glance" id="glance">
+    <h2>At a glance</h2>
+    <p>The goal is a complete list of self-shrinkers. It is known only for shrinking curves and for genus-zero surfaces
+    in \(\mathbb R^3\). Genus one, higher-dimensional spheres and higher-dimensional tori are partly classified; for
+    higher genus and most higher-dimensional families only existence results are known, and in higher codimension only
+    examples. The seven papers A–G of this series add new results to seven of these parts, among them the first proofs
+    that Platonic shrinkers of genus three, five and eleven are compact, uniqueness of the round sphere in four symmetry
+    classes, and structure theorems for shrinking surfaces of low entropy. Still open are the full classification in every
+    genus above zero and whether the round sphere is the only embedded shrinking sphere in dimension four and up.</p>
+  </section>
+
   <section id="map">
     <h2>Progress at a glance</h2>
     <div class="score" id="score"></div>
@@ -268,14 +298,15 @@
 
   <section id="papers">
     <h2>The series: seven papers</h2>
-    <p class="intro">The contributions marked A to G on the progress board come from these papers. Papers A and B have been submitted to arXiv, with code and data on Zenodo; C, D, E, F and G are in preparation. Paper F constructs closed shrinkers that are sphere bundles over focal submanifolds, and Paper G proves that two Platonic shrinkers, of genus five and eleven, are compact. arXiv links will appear here once the papers are announced. Open a paper to see its main results. Paper E builds on Paper D, Paper F extends Paper A and Paper G extends Paper B; the others can be read on their own.</p>
+    <p class="intro">Each paper has the coloured icon used on the board above. Open a paper for a summary, the parts of the problem it attacks and its precise results. arXiv links will appear once the papers are announced. Paper E builds on Paper D, Paper F extends Paper A and Paper G extends Paper B; the others can be read on their own.</p>
 
     <details class="paper" id="paper-A">
       <summary>
         <span class="pletter"><span class="pchip pA" aria-hidden="true">A</span></span><span class="ptitle">Closed self-shrinkers from isoparametric hypersurfaces</span>
-        <span class="pmeta">Submitted to arXiv · <a href="https://doi.org/10.5281/zenodo.25822517">code on Zenodo</a> · computer-assisted · with code and data</span>
+        <span class="pmeta"><span class="pstatus">Submitted for publication</span> · Closed shrinkers \(S^1\times S^p\times S^q\) for all \(p,q\) and \(S^1\times M\) for many isoparametric \(M\), and a non-rotational \(S^1\times S^{10}\).</span>
       </summary>
       <div class="pbody">
+        <p class="pdetails">Preprint submitted to arXiv · <a href="https://doi.org/10.5281/zenodo.25822517">code on Zenodo</a> · computer-assisted</p>
         <div class="abstract">
           Shrinkers built from the parallel hypersurfaces of an isoparametric hypersurface \(M\subset S^{N-1}\)
           correspond to closed geodesics of a conformal metric on a sector, and the equation depends only on the
@@ -284,6 +315,7 @@
           \(g=4\), certifies entropies and indices, and finds a shrinker \(S^1\times S^{10}\subset\mathbb R^{12}\) that is
           not rotationally symmetric.
         </div>
+        <details class="precise"><summary>Show precise statements</summary>
         <div class="statement"><span class="label">Theorem A.1.</span> <span class="body">For all integers \(p,q\ge1\) there is a
           closed embedded self-shrinker \(\Sigma_{p,q}\subset\mathbb R^{p+q+2}\), diffeomorphic to \(S^1\times S^p\times S^q\)
           and invariant under \(O(p+1)\times O(q+1)\), whose profile curve is strictly convex and which has no nonzero
@@ -301,21 +333,24 @@
           \(O(10)\times\mathbb Z_2\). It is not rotationally symmetric, so closed embedded shrinkers of this topology are not
           unique. Its entropy is \(1.755659715623956\pm3.02\cdot10^{-16}\).</span> <span class="ca">Computer-assisted.</span></div>
         <p>Paper A also records numerical evidence, clearly marked as such, for further closed profiles.</p>
+        </details>
       </div>
     </details>
 
     <details class="paper" id="paper-B">
       <summary>
         <span class="pletter"><span class="pchip pB" aria-hidden="true">B</span></span><span class="ptitle">A compact embedded genus-three self-shrinker with tetrahedral symmetry</span>
-        <span class="pmeta">Submitted to arXiv · <a href="https://doi.org/10.5281/zenodo.25822478">code on Zenodo</a> · computer-assisted · with code and data</span>
+        <span class="pmeta"><span class="pstatus">Submitted for publication</span> · Proves that a genus-three shrinker with tetrahedral symmetry, known from min-max and flow constructions, is compact.</span>
       </summary>
       <div class="pbody">
+        <p class="pdetails">Preprint submitted to arXiv · <a href="https://doi.org/10.5281/zenodo.25822478">code on Zenodo</a> · computer-assisted</p>
         <div class="abstract">
           Shrinkers that look like doubled Platonic solids were found numerically by Chopp. An embedded genus-three
           shrinker with tetrahedral symmetry was constructed by Ketover with equivariant min-max, and Hoffman, Martín and
           White obtained one as a blow-up of a flow, but neither method decides whether the surface is compact.
           Paper B proves, by a Newton–Kantorovich argument around an explicit model surface, that a compact one exists.
         </div>
+        <details class="precise"><summary>Show precise statements</summary>
         <div class="statement"><span class="label">Theorem B.1.</span> <span class="body">There is a smooth, closed, embedded
           self-shrinker \(\Sigma_*\subset\mathbb R^3\) of genus \(3\), invariant under the full tetrahedral group \(T_d\) of
           order \(24\). It is a normal graph of size below \(1.7\cdot10^{-7}\) over an explicit model surface, and
@@ -323,15 +358,17 @@
         <div class="statement"><span class="label">Theorem B.2.</span> <span class="body">\(\Sigma_*\) is the only \(T_d\)-invariant
           shrinker among such normal graphs of size below \(2\cdot10^{-7}\). So if Ketover’s or Hoffman–Martín–White’s surface
           is such a graph, it equals \(\Sigma_*\) and is compact.</span> <span class="ca">Computer-assisted.</span></div>
+        </details>
       </div>
     </details>
 
     <details class="paper" id="paper-C">
       <summary>
         <span class="pletter"><span class="pchip pC" aria-hidden="true">C</span></span><span class="ptitle">Embedded \(O(p)\times O(q)\)-invariant self-shrinkers: uniqueness of the round sphere for \(p,q\in\{2,3\}\) and \(p=q=4\), and nonexistence of \(S^2\times S^1\)</span>
-        <span class="pmeta">Preprint in preparation · computer-assisted · with code and data</span>
+        <span class="pmeta"><span class="pstatus">Submitted for publication</span> · The round sphere is the only embedded \(O(p)\times O(q)\)-invariant shrinking sphere in four cases, and there is no \(O(2)\times O(2)\)-invariant \(S^2\times S^1\).</span>
       </summary>
       <div class="pbody">
+        <p class="pdetails">Preprint submitted to arXiv · <a href="https://doi.org/10.5281/zenodo.25880298">code on Zenodo</a> · computer-assisted</p>
         <div class="abstract">
           Is the round sphere the only embedded shrinking sphere? In \(\mathbb R^3\) this is Brendle’s theorem; in higher
           dimensions it is open. Paper C answers it for hypersurfaces invariant under \(O(p)\times O(q)\) in four cases,
@@ -341,6 +378,7 @@
           cone is unstable in the first three cases and stable for \((4,4)\), and the two situations need different arguments.
           Paper C also rules out the topology \(S^2\times S^1\) for \(O(2)\times O(2)\).
         </div>
+        <details class="precise"><summary>Show precise statements</summary>
         <div class="statement"><span class="label">Theorem C.1.</span> <span class="body">Let \((p,q)\) be one of \((2,2)\), \((2,3)\),
           \((3,3)\), \((4,4)\), and \(n=p+q-1\). Let \(\Sigma\subset\mathbb R^{n+1}\) be a smooth embedded self-shrinker that is
           diffeomorphic to \(S^n\) and invariant under \(O(p)\times O(q)\). Then \(\Sigma\) is the round sphere of radius
@@ -351,20 +389,23 @@
           diffeomorphic to \(T^3\), the topology of McGrath’s example.</span> <span class="ca">Computer-assisted. Theorem B of the paper.</span></div>
         <p>Whether McGrath’s shrinker is the only embedded invariant \(T^3\) is open, and so is uniqueness of the sphere for the
           other families with \(p,q\ge2\), starting with \((2,4)\).</p>
+        </details>
       </div>
     </details>
 
     <details class="paper" id="paper-D">
       <summary>
         <span class="pletter"><span class="pchip pD" aria-hidden="true">D</span></span><span class="ptitle">Ends, degenerations and low entropy for self-shrinkers in \(\mathbb R^3\)</span>
-        <span class="pmeta">Preprint in preparation · proofs by hand</span>
+        <span class="pmeta"><span class="pstatus">In preparation</span> · How the ends of shrinking surfaces look, what they degenerate to, and what happens below entropy two.</span>
       </summary>
       <div class="pbody">
+        <p class="pdetails">Proofs by hand</p>
         <div class="abstract">
           The structure theory of the series. Paper D studies complete embedded shrinking surfaces from their ends to
           their degenerations: how cylindrical ends can look, what compact shrinkers of fixed genus converge to when
           their diameter blows up, and what can happen below entropy two.
         </div>
+        <details class="precise"><summary>Show precise statements</summary>
         <div class="statement"><span class="label">Ends.</span> <span class="body">Two shrinker graphs over a half-cylinder that
           are both asymptotic to it cannot be ordered. So no two ends of a shrinker are asymptotic to the same ray, which
           gives a self-contained proof of L.&nbsp;Wang’s multiplicity-one theorem. Assuming L.&nbsp;Wang’s uniqueness theorem
@@ -383,19 +424,22 @@
           Schulze’s proof of a Łojasiewicz–Simon inequality for asymptotically conical shrinkers do not hold as stated. The
           inequality itself holds with a modified exponent, and their uniqueness theorem for conical tangent flows is not
           affected.</span></div>
+        </details>
       </div>
     </details>
 
     <details class="paper" id="paper-E">
       <summary>
         <span class="pletter"><span class="pchip pE" aria-hidden="true">E</span></span><span class="ptitle">Rigidity of genus-one self-shrinkers</span>
-        <span class="pmeta">Preprint in preparation · partly computer-assisted · with code and data · builds on Paper D</span>
+        <span class="pmeta"><span class="pstatus">In preparation</span> · Shrinking tori with dihedral symmetry: degenerations, when symmetry forces the Angenent torus, and Palasek’s torus.</span>
       </summary>
       <div class="pbody">
+        <p class="pdetails">Partly computer-assisted · builds on Paper D</p>
         <div class="abstract">
           Shrinking tori in \(\mathbb R^3\) with dihedral symmetry: when they are bigraphs, how families of them can
           degenerate, when symmetry forces the Angenent torus, and a close look at Palasek’s non-rotational torus.
         </div>
+        <details class="precise"><summary>Show precise statements</summary>
         <div class="statement"><span class="label">Palasek’s torus.</span> <span class="body">An independent computer-assisted
           existence proof of a non-rotational torus with \(D_{3h}\) symmetry, its uniqueness in an explicit \(C^2\)-ball, and
           its symmetric Jacobi spectrum. Using Palasek’s certified error bound, this torus is Palasek’s, and its entropy lies in
@@ -409,15 +453,17 @@
         <p>Paper E also proves that families of symmetric tori keep their symmetry group, that every bounded one-dimensional
           family of Angenent-like tori is a union of closed curves, and that unbounded families of
           Angenent-like tori degenerate to noncompact shrinkers with \(p\) or \(2p\) cylindrical ends.</p>
+        </details>
       </div>
     </details>
 
     <details class="paper" id="paper-F">
       <summary>
         <span class="pletter"><span class="pchip pF" aria-hidden="true">F</span></span><span class="ptitle">Closed self-shrinkers that are sphere bundles over focal submanifolds of isoparametric hypersurfaces</span>
-        <span class="pmeta">Preprint in preparation · computer-assisted · with code and data · extends Paper A</span>
+        <span class="pmeta"><span class="pstatus">In preparation</span> · Closed shrinkers that are sphere bundles over focal submanifolds, in five classes.</span>
       </summary>
       <div class="pbody">
+        <p class="pdetails">Computer-assisted · extends Paper A</p>
         <div class="abstract">
           Shrinkers built from the parallel hypersurfaces of an isoparametric hypersurface \(M\subset S^{N-1}\) correspond to
           geodesics of a conformal metric on a sector. Paper A used closed geodesics, which give shrinkers \(S^1\times M\). Paper F
@@ -426,6 +472,7 @@
           smoothly over two dilates of \(M_+\). The result is a closed embedded shrinker that is a sphere bundle over \(M_+\).
           Uniqueness, nondegeneracy and the Morse index of these shrinkers are not addressed.
         </div>
+        <details class="precise"><summary>Show precise statements</summary>
         <div class="statement"><span class="label">Theorem F.1.</span> <span class="body">Let \((g;m_1,m_2)\) be one of \((4;1,2)\),
           \((4;1,3)\), \((4;1,4)\), \((4;2,3)\), \((6;1,1)\), and let \(M\subset S^{N-1}\) be any isoparametric hypersurface with these
           data, homogeneous or not. Then there is a closed, embedded, real-analytic self-shrinker \(\Sigma\subset\mathbb R^N\)
@@ -440,15 +487,17 @@
           simply connected and are not homotopy spheres.</span></div>
         <p>Paper A had found these arcs numerically. Firester and Tsiamis realise the same sphere bundles as embedded minimal
           hypersurfaces of spheres; Paper F realises them as shrinkers in Euclidean space.</p>
+        </details>
       </div>
     </details>
 
     <details class="paper" id="paper-G">
       <summary>
         <span class="pletter"><span class="pchip pG" aria-hidden="true">G</span></span><span class="ptitle">Compact embedded Platonic self-shrinkers of genus five and eleven</span>
-        <span class="pmeta">Preprint in preparation · computer-assisted · with code and data · extends Paper B</span>
+        <span class="pmeta"><span class="pstatus">Submitted for publication</span> · Compact embedded shrinkers of genus five and eleven with Platonic symmetry, with their nondegeneracy and Morse indices.</span>
       </summary>
       <div class="pbody">
+        <p class="pdetails">arXiv preprint to follow · <a href="https://doi.org/10.5281/zenodo.25881072">code on Zenodo</a> · computer-assisted · extends Paper B</p>
         <div class="abstract">
           Embedded shrinkers of genus five and eleven with the symmetries of the cube and of the dodecahedron were constructed by
           Ketover with equivariant min-max, and by Hoffman, Martín and White as blow-ups of flows of compact surfaces; whether any
@@ -456,6 +505,7 @@
           these two surfaces and the genus-three shrinker of Paper B are nondegenerate, computes their Morse indices, and bounds the
           Gaussian area of an explicit genus-five sweepout.
         </div>
+        <details class="precise"><summary>Show precise statements</summary>
         <div class="statement"><span class="label">Theorem G.1.</span> <span class="body">There is a smooth, closed, embedded
           self-shrinker \(\Sigma\subset\mathbb R^3\) of genus \(5\), invariant under the full octahedral group \(O_h\). It is a normal
           graph of size below \(2.7\cdot10^{-6}\) over an explicit model surface, and
@@ -473,6 +523,7 @@
           Under three stated hypotheses on Ketover’s min-max theory, this gives an octahedral genus-five shrinker with Gaussian
           area at most \(2.633422\). It is not claimed that this shrinker is Ketover’s or that it is compact.</span>
           <span class="ca">Computer-assisted sweepout; the min-max step is conditional.</span></div>
+        </details>
       </div>
     </details>
   </section>
@@ -640,13 +691,13 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     FT: ['B. Firester, R. Tsiamis', 'Topology of minimal surfaces in the sphere from capillarity', 'arXiv:2604.04928', 'https://arxiv.org/abs/2604.04928'],
     Ilm: ['T. Ilmanen', 'Lectures on mean curvature flow and related equations', 'ICTP lecture notes (1995), arXiv:2601.21952', 'https://arxiv.org/abs/2601.21952'],
     Has: ['R. Haslhofer', 'Mean curvature flow through singularities', 'arXiv:2510.01355', 'https://arxiv.org/abs/2510.01355'],
-    A:['Paper A of this series', 'Closed self-shrinkers from isoparametric hypersurfaces', 'submitted to arXiv', '#paper-A'],
-    B: ['Paper B of this series', 'A compact embedded genus-three self-shrinker with tetrahedral symmetry', 'submitted to arXiv', '#paper-B'],
-    C: ['Paper C of this series', 'Embedded O(p)×O(q)-invariant self-shrinkers: uniqueness of the round sphere for p,q ∈ {2,3} and p=q=4, and nonexistence of S²×S¹', 'in preparation', '#paper-C'],
+    A:['Paper A of this series', 'Closed self-shrinkers from isoparametric hypersurfaces', 'submitted for publication', '#paper-A'],
+    B: ['Paper B of this series', 'A compact embedded genus-three self-shrinker with tetrahedral symmetry', 'submitted for publication', '#paper-B'],
+    C: ['Paper C of this series', 'Embedded O(p)×O(q)-invariant self-shrinkers: uniqueness of the round sphere for p,q ∈ {2,3} and p=q=4, and nonexistence of S²×S¹', 'submitted for publication', '#paper-C'],
     D: ['Paper D of this series', 'Ends, degenerations and low entropy for self-shrinkers in R³', 'in preparation', '#paper-D'],
     E: ['Paper E of this series', 'Rigidity of genus-one self-shrinkers', 'in preparation', '#paper-E'],
     F: ['Paper F of this series', 'Closed self-shrinkers that are sphere bundles over focal submanifolds of isoparametric hypersurfaces', 'in preparation', '#paper-F'],
-    G: ['Paper G of this series', 'Compact embedded Platonic self-shrinkers of genus five and eleven', 'in preparation', '#paper-G'],
+    G: ['Paper G of this series', 'Compact embedded Platonic self-shrinkers of genus five and eleven', 'submitted for publication', '#paper-G'],
   };
 
   /* ---------- shrinkers, families, theorems and open questions ----------
@@ -870,7 +921,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   /* ---------- the board: one row per part of the problem ----------
      stage: 1 examples known, 2 existence proved, 3 classified under extra assumptions, 4 classified.
      mine: stages this series contributed to (informational only). */
-  const STAGES = ['Examples known', 'Existence proved', 'Partly classified (with extra assumptions)', 'Fully classified'];
+  const STAGES = ['Examples known', 'Existence proved', 'Partly classified', 'Fully classified'];
   const GROUPS = [
     { title: 'Curves in the plane', rows: ['curves'] },
     { title: 'Surfaces in \\(\\mathbb R^3\\)', rows: ['g0', 'g1', 'g23', 'gh', 'r3'] },
@@ -992,11 +1043,11 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   const ki = (st, ic, lab, mine) => `<span class="key-it"><svg viewBox="0 0 48 48" aria-hidden="true">${icon({ status: st, icon: ic }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>${lab}</span>`;
   let h = `<div class="key"><h4>How to read the board</h4>` +
     `<div class="key-row"><b>Progress track</b><span class="key-it">${dots(3)}</span><span>Four stages, left to right: examples known → existence proved → partly classified → fully classified. Filled dots are the stages reached, each in its stage’s colour (the same colours as the bar above); the label under the track names the current one.</span></div>` +
-    `<div class="key-row"><b>Paper icons</b><span class="key-it">${'ABCDEFG'.split('').map(p => `<a class="pchip p${p}" href="#paper-${p}" data-paper="${p}" title="Paper ${p}">${p}</a>`).join('')}</span><span>Each paper in this series (A–G) has its own coloured icon. A row shows the icons of the papers that attack that part of the problem; click one to jump to the paper.</span></div>` +
+    `<div class="key-row"><b>Paper icons</b><span class="key-it">${'ABCDEFG'.split('').map(p => `<a class="pchip p${p}" href="#paper-${p}" data-paper="${p}" title="Paper ${p}">${p}</a>`).join('')}</span><span>Each paper in this series (A–G) has its own coloured icon. A row shows the icons of the papers that attack that part of the problem. Use the bar above the board to highlight every part one paper attacks; click an icon in a row to jump to that paper.</span></div>` +
     `<div class="key-row"><b>Icons</b>` + ki('proved', 'circle', 'solid circle: proved') + ki('numerical', 'circle', 'dashed circle: not proved (numerical only)') + ki('open', 'question', 'open question') + ki('theorem', 'theorem', 'general theorem') +
     `<span class="key-it"><span class="pchip pE" style="width:auto;height:13px;border-radius:7px;font-size:9px;padding:0 3px">E</span>letter on an icon: result from Paper E</span></div>` +
-    `<div class="key-row"><b></b><span>Each icon is one known shrinker, family, theorem or open question in that part. Click a row or an icon for details and references.</span></div></div>`;
-  h += `<div class="board-head"><span>Part of the problem</span><span class="steps-h">${['Examples', 'Existence', 'Partial', 'Complete'].map(s => `<span>${s}</span>`).join('')}</span><span>Where it stands</span></div>`;
+    `<div class="key-row"><b></b><span>Each small icon is one known shrinker, family, theorem or open question in that part, with its name underneath. Unless a part is fully classified, the shrinkers shown are the ones known so far, and there may be others. Click a row or an icon for details and references.</span></div></div>`;
+  h += `<div class="board-head"><span>Part of the problem</span><span class="steps-h">${STAGES.map(s => `<span>${s}</span>`).join('')}</span><span>Where it stands</span></div>`;
   for (const g of GROUPS) {
     h += `<div class="group-h">${g.title}</div>`;
     for (const id of g.rows) {
@@ -1007,7 +1058,14 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
       const tag = '';
       const attackers = r.series ? `<span class="r-papers"><span class="lbl">Papers on this part:</span>${r.series.split('').map(chip).join('')}</span>` : '';
       const items = ENTRIES[id].map(eid => N.find(x => x.id === eid)).filter(Boolean);
-      const strip = `<span class="r-icons">` + items.map(x => `<span class="ic" data-entry="${x.id}" title="${plain(x.name)}: ${STLAB[x.status]}">${icon(x)}${x.series ? `<b style="background:${pbg(x.series)}">${x.series}</b>` : ''}</span>`).join('') + `</span>`;
+      const nS = items.filter(x => x.status !== 'theorem' && x.status !== 'open').length, nT = items.filter(x => x.status === 'theorem').length, nO = items.filter(x => x.status === 'open').length;
+      const capParts = [];
+      if (nS) capParts.push(`${nS} shrinker${nS > 1 ? 's or families' : ' or family'}`);
+      if (nT) capParts.push(`${nT} theorem${nT > 1 ? 's' : ''}`);
+      if (nO) capParts.push(`${nO} open question${nO > 1 ? 's' : ''}`);
+      const capLead = r.stage === 4 ? 'The complete list: ' : (r.stage >= 1 ? 'Known so far (there may be others): ' : '');
+      const cap = capParts.length ? `<span class="r-cap">${capLead}${capParts.join(' · ')}</span>` : '';
+      const strip = cap + `<span class="r-icons">` + items.map(x => `<span class="icw"><span class="ic" data-entry="${x.id}" title="${plain(x.name)}: ${STLAB[x.status]}">${icon(x)}${x.series ? `<b style="background:${pbg(x.series)}">${x.series}</b>` : ''}</span><span class="icn">${x.status === 'open' ? 'open question' : x.name}</span></span>`).join('') + `</span>`;
       h += `<details class="row" id="row-${id}"><summary><span class="r-title">${r.title}${tag}<span class="r-sub">${r.sub}</span>${attackers}${strip}</span>${steps(r)}<span class="r-now">${r.now}</span></summary><div class="row-body">`;
       const known = items.filter(x => x.status !== 'open'), open = items.filter(x => x.status === 'open' || x.open);
       h += `<div><h5>What is known</h5><ul class="known">` + known.map(x => `<li class="k-${x.status}" id="e-${x.id}">${icon(x)}<b>${x.name}</b><span class="tag${x.series ? ' mine' : ''}">${TAG[x.status]}${x.series ? ' · ' + x.series.split('').map(chip).join('') : ''}</span><br>${x.known || ''}${x.facts && x.facts.Entropy ? ` Entropy ${x.facts.Entropy}.` : ''}<span class="refs">${(x.refs || []).map(refLink).filter(Boolean).join(' · ')}</span></li>`).join('') + `</ul></div>`;
@@ -1022,6 +1080,24 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     }
   }
   const board = document.getElementById('board');
+  const PC = { A: '#7a4f2a', B: '#2f6690', C: '#6a4c93', D: '#2e7d5b', E: '#b5543c', F: '#8a6d1f', G: '#9c3d6e' };
+  const bar = document.createElement('div'); bar.className = 'hlbar'; bar.id = 'hlbar';
+  bar.innerHTML = `<span>Highlight the parts a paper attacks:</span>` + 'ABCDEFG'.split('').map(L => `<button type="button" class="pchip p${L}" data-hl="${L}" aria-pressed="false" title="Highlight the parts Paper ${L} attacks">${L}</button>`).join('') + `<button type="button" class="hlclear" hidden>clear</button><span class="hlnote" hidden></span>`;
+  board.before(bar);
+  const setHL = (L) => {
+    const rows = board.querySelectorAll('details.row');
+    bar.querySelectorAll('[data-hl]').forEach(b => { const on = b.dataset.hl === L; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    bar.querySelector('.hlclear').hidden = !L;
+    const note = bar.querySelector('.hlnote');
+    if (!L) { rows.forEach(r => r.classList.remove('hl', 'dim')); note.hidden = true; return; }
+    const ids = Object.keys(ROWS).filter(id => (ROWS[id].series || '').includes(L));
+    rows.forEach(r => { const on = ids.includes(r.id.slice(4)); r.classList.toggle('hl', on); r.classList.toggle('dim', !on); r.style.setProperty('--hlc', PC[L]); });
+    note.hidden = false; note.textContent = `Paper ${L} attacks ${ids.length} part${ids.length > 1 ? 's' : ''} of the problem, highlighted below.`;
+  };
+  let cur = null;
+  bar.querySelectorAll('[data-hl]').forEach(b => b.addEventListener('click', () => { cur = cur === b.dataset.hl ? null : b.dataset.hl; setHL(cur); }));
+  bar.querySelector('.hlclear').addEventListener('click', () => { cur = null; setHL(null); });
+  window.__highlightPaper = (L) => { cur = L; setHL(L); document.getElementById('hlbar').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   board.innerHTML = h + `<p class="board-note">Statements are summaries with references; the papers are authoritative. Click a row for details.</p>`;
   board.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => { const el = document.getElementById(a.dataset.open); if (el) el.open = true; }));
   document.querySelectorAll('a.pchip[data-paper]').forEach(a => a.addEventListener('click', (e) => { e.stopPropagation(); const el = document.getElementById('paper-' + a.dataset.paper); if (el) { el.open = true; } }));
@@ -1029,10 +1105,11 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     const card = document.getElementById('paper-' + L); if (!card) continue;
     const rows = Object.keys(ROWS).filter(id => (ROWS[id].series || '').includes(L));
     if (!rows.length) continue;
-    const meta = card.querySelector('summary .pmeta');
+    const det = card.querySelector('.pdetails');
     const span = document.createElement('span'); span.className = 'pattacks';
-    span.innerHTML = 'Attacks: ' + rows.map(id => `<a href="#row-${id}" data-row="${id}">${ROWS[id].title}</a>`).join(' · ');
-    (meta || card.querySelector('summary')).after(span);
+    span.innerHTML = 'Attacks: ' + rows.map(id => `<a href="#row-${id}" data-row="${id}">${ROWS[id].title}</a>`).join(' · ') + ` · <a href="#hlbar" class="showboard" data-show="${L}">show on the board</a>`;
+    (det || card.querySelector('.pbody')).after ? (det ? det.after(span) : card.querySelector('.pbody').prepend(span)) : null;
+    span.querySelector('[data-show]').addEventListener('click', (e) => { e.preventDefault(); window.__highlightPaper(L); });
     span.querySelectorAll('a').forEach(a => a.addEventListener('click', (e) => { e.stopPropagation(); const r = document.getElementById('row-' + a.dataset.row); if (r) { r.open = true; } }));
   }
   if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();

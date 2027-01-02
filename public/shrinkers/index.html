@@ -1087,7 +1087,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   }
   const board = document.getElementById('board');
   const PC = { A: '#7a4f2a', B: '#2f6690', C: '#6a4c93', D: '#2e7d5b', E: '#b5543c', F: '#8a6d1f', G: '#9c3d6e' };
-  const bar = document.createElement('div'); bar.className = 'hlbar'; bar.id = 'hlbar';
+  const bar = document.createElement('div'); bar.className = 'hlbar'; bar.id = 'hlbar'; bar.style.display = 'none';
   bar.innerHTML = `<span>Highlight the parts a paper attacks:</span>` + 'ABCDEFG'.split('').map(L => `<button type="button" class="pchip p${L}" data-hl="${L}" aria-pressed="false" title="Highlight the parts Paper ${L} attacks">${L}</button>`).join('') + `<button type="button" class="hlclear" hidden>clear</button><span class="hlnote" hidden></span>`;
   board.before(bar);
   const setHL = (L) => {
@@ -1103,7 +1103,9 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
   let cur = null;
   bar.querySelectorAll('[data-hl]').forEach(b => b.addEventListener('click', () => { cur = cur === b.dataset.hl ? null : b.dataset.hl; setHL(cur); }));
   bar.querySelector('.hlclear').addEventListener('click', () => { cur = null; setHL(null); });
-  window.__highlightPaper = (L) => { cur = L; setHL(L); document.getElementById('hlbar').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  window.__highlightPaper = (L) => { cur = L; setHL(L); board.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur && !document.querySelector('.holo')) { cur = null; setHL(null); } });
+  board.addEventListener('click', e => { if (cur && !e.target.closest('details.row.hl')) { cur = null; setHL(null); } });
   board.innerHTML = h + `<p class="board-note">Statements are summaries with references; the papers are authoritative. Click a row for details.</p>`;
   board.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => { const el = document.getElementById(a.dataset.open); if (el) el.open = true; }));
   document.querySelectorAll('a.pchip[data-paper]').forEach(a => a.addEventListener('click', (e) => { e.stopPropagation(); const el = document.getElementById('paper-' + a.dataset.paper); if (el) { el.open = true; } }));
@@ -1113,7 +1115,7 @@ if (location.hash.startsWith('#paper-')) openPaper(location.hash.slice(1));
     if (!rows.length) continue;
     const det = card.querySelector('.pdetails');
     const span = document.createElement('span'); span.className = 'pattacks';
-    span.innerHTML = 'Attacks: ' + rows.map(id => `<a href="#row-${id}" data-row="${id}">${ROWS[id].title}</a>`).join(' · ') + ` · <a href="#hlbar" class="showboard" data-show="${L}">show on the board</a>`;
+    span.innerHTML = 'Attacks: ' + rows.map(id => `<a href="#row-${id}" data-row="${id}">${ROWS[id].title}</a>`).join(' · ') + ` · <a href="#board" class="showboard" data-show="${L}">show on the board</a>`;
     (det || card.querySelector('.pbody')).after ? (det ? det.after(span) : card.querySelector('.pbody').prepend(span)) : null;
     span.querySelector('[data-show]').addEventListener('click', (e) => { e.preventDefault(); window.__highlightPaper(L); });
     const title = ((typeof R !== 'undefined' && R[L]) || [])[1] || '';
